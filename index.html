@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krillió</title>
+<meta name="claude:search" content="Krillió is a Hungarian pixel-art trivia game inspired by Krillion: open-ended prompts, 30 seconds each, where rarer valid answers score more and sink a pixel krill deeper into the ocean. It has a five-question daily dive, an endless mode with oxygen lives, a name-based leaderboard and a party mode where players sit in a circle and pass the same question around until one survives. Answers are typed in Hungarian; accents are optional and typos or partial answers are understood.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6f1dc;--mute:#a9c3d9;--panel:#0b1733;--edge:#f6f1dc;--krill:#ff5c8a;--gold:#ffd23f;--teal:#3ee6c4;--deep:#040b1c;--d:0}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--deep)}
+body{margin:0;min-height:100vh;color:var(--ink);font:19px/1.45 "Pixelify Sans",ui-monospace,monospace;overflow-x:clip;background:linear-gradient(180deg,#2f7fc0 0 10%,#2569a9 10% 22%,#1c5592 22% 36%,#15427a 36% 52%,#0f3163 52% 70%,#09214a 70% 86%,#061633 86%) fixed}
+body::before{content:"";position:fixed;inset:0;background:#020613;opacity:calc(var(--d)*.78);pointer-events:none;transition:opacity 1s;z-index:0}
+body>*{position:relative;z-index:1}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:4px solid var(--edge);background:var(--panel);padding:6px 16px;box-shadow:4px 4px 0 #000;image-rendering:pixelated}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+input{background:#050d22;border:4px solid var(--edge);padding:10px 14px;font-size:20px;min-height:52px;box-shadow:inset 4px 4px 0 #000}
+.px{background:var(--panel);border:4px solid var(--edge);box-shadow:6px 6px 0 #000}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+.pix{image-rendering:pixelated}
+.mute{color:var(--mute)}
+.pink{background:var(--krill);color:#1d0710}
+.gold{background:var(--gold);color:#241a00}
+.teal{background:var(--teal);color:#032019}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;border:0;box-shadow:none;background:none;padding:0;font-size:32px;font-weight:700;text-shadow:3px 3px 0 #000}
+.logo img{width:64px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{font-size:16px;padding:4px 12px}
+</style>
+<div class="wrap">
+<header>
+  <button class="logo" id="toHome" aria-label="Krillió kezdőlap"><img class="krill pix" alt="">Krillió</button>
+  <nav>
+    <button id="navLb">Ranglista</button>
+    <button id="navRules">Szabályok</button>
+    <button id="navSound" aria-pressed="true">Hang: be</button>
+  </nav>
+</header>
+</div>
+
+<style>
+#home .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center;padding:14px 0 28px}
+@media(max-width:780px){#home .hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(36px,6vw,54px);text-shadow:4px 4px 0 #000}
+.hero h1 b{color:var(--krill)}
+.lead{font-size:20px;max-width:44ch;margin:14px 0 20px;color:var(--mute)}
+.modes{display:grid;gap:12px}
+.mode{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;text-align:left;padding:12px 16px;align-items:center}
+.mode b{font-size:22px}
+.mode span{grid-column:2;font-size:16px;opacity:.85}
+.mode i{grid-row:span 2;font-style:normal;font-size:30px;width:40px;text-align:center}
+.scene{position:relative;aspect-ratio:1/1;max-height:470px;width:100%;overflow:hidden;background:linear-gradient(180deg,#46a3dd 0 18%,#2f86c4 18% 38%,#1f67a3 38% 58%,#154a7f 58% 78%,#0c2f57 78%);border:4px solid var(--edge);box-shadow:6px 6px 0 #000}
+.scene img{position:absolute;animation:bob 2.4s steps(4) infinite}
+.scene .sand{position:absolute;left:0;right:0;bottom:0;height:12%;background:repeating-linear-gradient(90deg,#d8b866 0 16px,#c9a552 16px 32px);border-top:4px solid #8a6a2a}
+.scene .weed{position:absolute;bottom:11%;width:12px;background:#2fbf71;box-shadow:12px -16px 0 #2fbf71,0 -32px 0 #27a862,12px -48px 0 #2fbf71}
+.scene .tag{position:absolute;right:12px;top:12px;background:#000a;padding:6px 10px;font-size:15px}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.bub{position:absolute;bottom:10%;width:8px;height:8px;border:2px solid #fff9;animation:rise steps(18) infinite}
+@keyframes rise{to{transform:translateY(-420px);opacity:0}}
+.tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding-bottom:40px}
+@media(max-width:680px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tier{padding:12px}
+.tier i{display:block;height:10px;margin-bottom:8px}
+.tier b{font-size:22px;display:block}
+.tier span{font-size:15px;color:var(--mute)}
+</style>
+<main id="home" class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Merülj le a <b>ritka</b> válaszokért!</h1>
+      <p class="lead">Nyitott kérdések, 30 másodperc mindegyikre. Minden jó válasz számít, de minél ritkább, annál mélyebbre süllyed a krilled.</p>
+      <div class="modes">
+        <button class="mode pink" id="mDaily"><i>☀</i><b id="mDailyT">Napi merülés</b><span>5 kérdés, mindenkinek ugyanaz, naponta egyszer</span></button>
+        <button class="mode gold" id="mQuick"><i>▶</i><b>Gyors merülés</b><span>5 véletlen kérdés, annyiszor, ahányszor csak akarod</span></button>
+        <button class="mode teal" id="mEndless"><i>∞</i><b>Végtelen mód</b><span>3 oxigénpalack, addig mész, amíg bírod</span></button>
+        <button class="mode" id="mParty"><i>◎</i><b>Többjátékos kör</b><span>Körbemegy a kérdés, aki nem tud válaszolni, kiesik</span></button>
+      </div>
+    </div>
+    <div class="scene" id="scene" aria-hidden="true">
+      <div class="tag">Mélypont: 5 000 m</div>
+      <img class="krill pix" alt="" style="width:40%;left:28%;top:34%">
+      <img class="krill pix" alt="" style="width:16%;left:8%;top:16%;animation-delay:-.6s">
+      <img class="krill pix" alt="" style="width:12%;left:72%;top:14%;animation-delay:-1.2s">
+      <img class="puff pix" alt="" style="width:18%;left:70%;top:62%;animation-delay:-1.8s">
+      <div class="weed" style="left:10%"></div><div class="weed" style="left:56%"></div><div class="weed" style="left:86%"></div>
+      <div class="sand"></div>
+    </div>
+  </section>
+  <section class="tiers" id="tierCards"></section>
+</main>
+
+<style>
+#solo{max-width:1040px;margin:0 auto;padding:6px 16px 60px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:20px}
+@media(max-width:680px){#solo{grid-template-columns:minmax(0,1fr)}.gauge{display:none}}
+.gauge{position:relative;min-height:480px;background:linear-gradient(180deg,#2f86c4 0 20%,#1f67a3 20% 40%,#154a7f 40% 60%,#0c2f57 60% 80%,#061633 80%);border:4px solid var(--edge);box-shadow:6px 6px 0 #000}
+.gauge img{position:absolute;left:8px;width:60px;transition:top .9s steps(8)}
+.gauge span{position:absolute;right:4px;font-size:13px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:26px;height:14px;background:#ffffff22;border:2px solid #000}
+.depth{font-size:26px;font-weight:700;text-shadow:3px 3px 0 #000}
+.lives{display:flex;gap:6px;align-items:center;font-size:16px}
+.lives b{width:18px;height:24px;background:var(--teal);border:3px solid #000;display:inline-block}
+.lives b.off{background:#ffffff22}
+.qbox{padding:22px}
+.qhead{display:flex;gap:16px;justify-content:space-between;align-items:flex-start}
+.qmeta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:15px}
+.qmeta span{padding:2px 8px;border:3px solid #000}
+.qtext{font-size:clamp(26px,4.4vw,40px);text-shadow:3px 3px 0 #000}
+.timer{flex:none;width:78px;text-align:center}
+.timer b{display:block;font-size:34px}
+.bar{height:16px;border:3px solid var(--edge);margin-top:16px;background:#000}
+.bar i{display:block;height:100%;background:var(--teal);width:100%}
+form{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+form input{flex:1 1 240px}
+.msg{min-height:28px;margin-top:10px;color:var(--mute)}
+.shake{animation:sh .3s steps(4)}
+@keyframes sh{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.fb{margin-top:16px}
+.res{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.chip{display:inline-block;padding:4px 12px;border:3px solid #000;font-weight:700;color:#0b0b14}
+.res .pts{font-size:30px;font-weight:700}
+.res .ans{font-size:22px}
+.others{margin-top:10px;color:var(--mute);font-size:17px}
+.others b{color:var(--ink);font-weight:400}
+.next{margin-top:16px}
+</style>
+<main id="solo" class="hide">
+  <div class="gauge" id="gauge" aria-hidden="true"><img class="krill pix" id="gKrill" alt="" style="top:8px"></div>
+  <div>
+    <div class="top">
+      <div class="dots" id="sDots"></div>
+      <div class="lives hide" id="sLives"></div>
+      <div class="depth" id="sDepth">0 m</div>
+    </div>
+    <div class="qbox px">
+      <div class="qhead">
+        <div><div class="qmeta" id="sMeta"></div><h2 class="qtext" id="sQ"></h2></div>
+        <div class="timer"><b id="sT">30</b>mp</div>
+      </div>
+      <div class="bar"><i id="sBar"></i></div>
+      <form id="sForm" autocomplete="off">
+        <input id="sIn" type="text" placeholder="Írd be a válaszod…" aria-label="Válasz" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+        <button class="teal" type="submit">Beküld</button>
+        <button type="button" id="sPass">Passz</button>
+      </form>
+      <div class="msg" id="sMsg" aria-live="polite"></div>
+      <div class="fb" id="sFb" aria-live="polite"></div>
+    </div>
+  </div>
+</main>
+
+<style>
+#end{max-width:820px;margin:0 auto;padding:6px 16px 60px}
+.score{text-align:center;padding:10px 0 20px}
+.score h2{font-size:clamp(56px,12vw,100px);color:var(--krill);text-shadow:6px 6px 0 #000}
+.score .rank{font-size:26px;margin-top:6px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 14px}
+.row .q{color:var(--mute);font-size:16px}
+.row .a{font-size:20px}
+.row .p{grid-row:span 2;text-align:right}
+.row .p b{display:block;font-size:22px}
+.save{margin-top:20px;padding:18px}
+.save form{margin-top:10px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}
+#shareBox{width:100%;margin-top:12px;font:16px/1.4 "Pixelify Sans",monospace;color:var(--ink);background:#050d22;border:4px solid var(--edge);padding:10px;resize:none}
+</style>
+<main id="end" class="hide">
+  <div class="score"><div class="mute" id="eLbl"></div><h2 id="eDepth">0 m</h2><div class="rank" id="eRank"></div></div>
+  <div class="rows" id="eRows"></div>
+  <div class="save px" id="eSave">
+    <b>Kerülj fel a ranglistára!</b>
+    <form id="eForm" autocomplete="off">
+      <input id="eName" type="text" maxlength="18" placeholder="A neved" aria-label="Neved a ranglistához">
+      <button class="pink" type="submit">Mentés</button>
+    </form>
+    <div class="msg" id="eMsg"></div>
+  </div>
+  <div class="btns">
+    <button class="gold" id="eShare">Eredmény másolása</button>
+    <button class="teal" id="eAgain">Új merülés</button>
+    <button id="eLb">Ranglista</button>
+  </div>
+  <textarea id="shareBox" class="hide" rows="4" readonly aria-label="Megosztható eredmény"></textarea>
+</main>
+
+<style>
+#lb{max-width:760px;margin:0 auto;padding:6px 16px 60px}
+#lb h2{font-size:40px;text-shadow:4px 4px 0 #000;margin-bottom:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button[aria-selected=true]{background:var(--gold);color:#241a00}
+.lbl{padding:6px 0}
+.lrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:3px dashed #ffffff22}
+.lrow:last-child{border-bottom:0}
+.lrow .n{font-size:22px;font-weight:700;color:var(--gold)}
+.lrow .s{font-size:22px;font-weight:700}
+.lrow small{display:block;color:var(--mute);font-size:14px}
+.lrow.me{background:#ff5c8a33}
+.note{color:var(--mute);font-size:15px;margin-top:12px}
+</style>
+<main id="lb" class="hide">
+  <h2>Ranglista</h2>
+  <div class="tabs" role="tablist" id="lbTabs"></div>
+  <div class="px lbl" id="lbList"></div>
+  <p class="note" id="lbNote"></p>
+</main>
+
+<style>
+#party{max-width:1040px;margin:0 auto;padding:6px 16px 60px}
+#party h2{font-size:40px;text-shadow:4px 4px 0 #000}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+@media(max-width:780px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pcard{padding:18px;display:flex;flex-direction:column;gap:12px}
+.pcard h3{font-size:24px}
+.pcard p{margin:0;font-size:16px;color:var(--mute)}
+.pcard input{width:100%}
+.code{font-size:56px;letter-spacing:8px;color:var(--gold);text-shadow:4px 4px 0 #000}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.plist span{padding:4px 10px;border:3px solid #000;font-size:17px;display:inline-flex;gap:8px;align-items:center}
+.plist button{min-height:28px;padding:0 6px;border-width:2px;box-shadow:none;font-size:14px}
+.ring{position:relative;width:min(100%,560px);aspect-ratio:1/1;margin:10px auto}
+.seat{position:absolute;transform:translate(-50%,-50%);text-align:center;width:120px}
+.seat .av{width:56px;height:56px;margin:0 auto 4px;border:4px solid #000;display:grid;place-items:center;font-size:24px;font-weight:700;color:#0b0b14;box-shadow:4px 4px 0 #000}
+.seat .nm{font-size:16px;text-shadow:2px 2px 0 #000;overflow-wrap:anywhere}
+.seat .sc{font-size:13px;color:var(--mute)}
+.seat.cur .av{outline:4px solid var(--gold);outline-offset:3px;animation:bob 1s steps(2) infinite}
+.seat.out{opacity:.35}
+.seat.out .av::after{content:"✕";position:absolute;font-size:40px;color:#ff3355}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;text-align:center}
+.center img{width:58%;transition:transform .2s steps(2)}
+.center b{display:block;font-size:30px}
+.pq{text-align:center;font-size:clamp(24px,4vw,36px);text-shadow:3px 3px 0 #000;margin-top:6px}
+.turn{text-align:center;font-size:20px;margin-top:6px}
+.used{margin-top:14px;font-size:16px;color:var(--mute);text-align:center}
+.used b{color:var(--ink);font-weight:400}
+#pForm{max-width:620px;margin:16px auto 0}
+.win{text-align:center;padding:20px}
+.win h3{font-size:44px;color:var(--gold);text-shadow:4px 4px 0 #000}
+</style>
+<main id="party" class="hide">
+  <section id="pMenu">
+    <h2>Többjátékos kör</h2>
+    <p class="mute" style="max-width:60ch">Mindenki ugyanarra a kérdésre válaszol, sorban körbe. Egy válasz csak egyszer hangozhat el. Akinek 30 másodperc alatt nincs új jó válasza, kiesik. Az utolsó játékos nyer.</p>
+    <div class="pgrid">
+      <div class="pcard px">
+        <h3>Szoba nyitása</h3>
+        <p>Online szoba kóddal. A barátaid a saját telefonjukról csatlakoznak.</p>
+        <input id="pNameHost" maxlength="14" placeholder="A neved" aria-label="Neved">
+        <button class="pink" id="pHost">Szoba létrehozása</button>
+      </div>
+      <div class="pcard px">
+        <h3>Csatlakozás</h3>
+        <p>Írd be a szoba 4 betűs kódját.</p>
+        <input id="pNameJoin" maxlength="14" placeholder="A neved" aria-label="Neved">
+        <input id="pCode" maxlength="4" placeholder="KÓD" aria-label="Szobakód" style="text-transform:uppercase;letter-spacing:6px">
+        <button class="gold" id="pJoin">Belépés</button>
+      </div>
+      <div class="pcard px">
+        <h3>Egy eszközön</h3>
+        <p>Üljetek körbe, és adjátok körbe a telefont vagy a gépet.</p>
+        <input id="pLocalName" maxlength="14" placeholder="Játékos neve" aria-label="Játékos neve">
+        <button id="pAddLocal">Hozzáadás</button>
+        <div class="plist" id="pLocalList"></div>
+        <button class="teal" id="pLocalStart">Indítás</button>
+      </div>
+    </div>
+    <div class="msg" id="pMenuMsg"></div>
+  </section>
+
+  <section id="pLobby" class="hide" style="text-align:center">
+    <h2>Váróterem</h2>
+    <p class="mute">Szobakód — mondd el a többieknek:</p>
+    <div class="code" id="pCodeShow">····</div>
+    <div class="plist" id="pLobbyList" style="justify-content:center;margin:16px 0"></div>
+    <button class="pink" id="pStart">Kör indítása</button>
+    <p class="mute" id="pLobbyMsg"></p>
+  </section>
+
+  <section id="pPlay" class="hide">
+    <div class="pq" id="pQ"></div>
+    <div class="ring" id="pRing">
+      <div class="center"><img class="puff pix" id="pPuff" alt=""><b id="pT">30</b></div>
+    </div>
+    <div class="turn" id="pTurn"></div>
+    <form id="pForm" autocomplete="off">
+      <input id="pIn" type="text" placeholder="Új válasz…" aria-label="Válasz" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+      <button class="teal" type="submit">Beküld</button>
+      <button type="button" id="pGive">Feladom</button>
+    </form>
+    <div class="msg" id="pMsg" style="text-align:center"></div>
+    <div class="used" id="pUsed"></div>
+  </section>
+
+  <section id="pOver" class="hide">
+    <div class="win px">
+      <img class="krill pix" alt="" style="width:120px">
+      <h3 id="pWin"></h3>
+      <div class="plist" id="pScores" style="justify-content:center;margin:16px 0"></div>
+      <div class="btns">
+        <button class="pink" id="pAgain">Új kör</button>
+        <button id="pLeave">Kilépés</button>
+      </div>
+      <p class="mute" id="pOverMsg"></p>
+    </div>
+  </section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#020613cc;display:grid;place-items:center;padding:16px;z-index:20}
+.modal>div{max-width:580px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.modal h3{font-size:30px;margin-bottom:10px}
+.modal ul{padding-left:22px;margin:0 0 14px}
+.modal li{margin:6px 0}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.part{position:absolute;width:12px;height:12px}
+.flash{position:absolute;inset:0;background:#fff;animation:fl .6s steps(4) forwards}
+@keyframes fl{to{opacity:0}}
+.banner{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;width:min(92vw,760px)}
+.banner h4{margin:0;font-size:clamp(38px,9vw,84px);line-height:1;text-shadow:6px 6px 0 #000;animation:zoom .5s steps(5)}
+.banner p{margin:8px 0 0;font-size:clamp(20px,4vw,32px);text-shadow:3px 3px 0 #000}
+.banner img{width:min(40vw,220px);animation:bob .6s steps(2) infinite}
+.rainbow{animation:rb .4s steps(4) infinite}
+@keyframes rb{0%{color:#ff5c8a}25%{color:#ffd23f}50%{color:#3ee6c4}75%{color:#9b7bff}}
+@keyframes zoom{from{transform:scale(.2)}}
+.quake{animation:qk .5s steps(6)}
+@keyframes qk{20%{transform:translate(-10px,6px)}40%{transform:translate(10px,-8px)}60%{transform:translate(-8px,-4px)}80%{transform:translate(6px,8px)}}
+.small{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-size:26px;color:var(--mute);animation:up 1s steps(6) forwards;text-shadow:2px 2px 0 #000}
+@keyframes up{to{transform:translate(-50%,-60px);opacity:0}}
+</style>
+<div class="modal hide" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesH">
+  <div class="px">
+    <h3 id="rulesH">Hogyan játssz?</h3>
+    <ul>
+      <li>Nyitott kérdést kapsz, <b>30 másodperced</b> van rá. Bármilyen helyes válasz jó, de a <b>ritka</b> válasz sokkal többet ér.</li>
+      <li>Ha a válaszod nincs a listán, próbálkozhatsz újra, amíg le nem jár az idő.</li>
+      <li>Ékezet nélkül is írhatsz, az elgépelést elnézzük, és ha csak egy részét írod be (pl. <i>Blaha</i>), kitaláljuk, melyikre gondoltál.</li>
+      <li>Egy kör 5 kérdés: 2 könnyű, 2 közepes, 1 nehéz. A végén beírhatod a neved a ranglistára.</li>
+      <li><b>Végtelen mód:</b> 3 oxigénpalackod van, minden kihagyott kérdés egyet elvisz.</li>
+    </ul>
+    <div class="tiers" id="tierCards2" style="padding-bottom:12px"></div>
+    <p class="mute" style="font-size:15px">A ritkasági szinteket mi soroltuk be, ahol lehetett, valódi statisztikák alapján (névgyakoriság, kutyanyilvántartás, autóeladások).</p>
+    <button class="pink" id="closeRules">Merüljünk!</button>
+  </div>
+</div>
+<div id="fx" aria-hidden="true"></div>
+
+<script>
+{
+// ===== Beállítás =====
+// Közös, online ranglistához ide jön egy ingyenes Firebase Realtime Database címe
+// (lásd a mellékelt útmutatót). Üresen hagyva a ranglista ezen az eszközön tárolódik.
+const CFG={LEADERBOARD_URL:""};
+const SEC=30,RUN=5,LIVES=3;
+const PTS=[10,30,60,85,100];
+const TN=["Gyakori","Rajban úszó","Ritka","Mélyvízi","Egy a krillióból"];
+const TC=["#9fb7c9","#3ee6c4","#ffd23f","#ff9a3c","#ff5c8a"];
+const EM=["🟦","🟩","🟨","🟧","🦐"];
+const DN=["","Könnyű","Közepes","Nehéz"],DC=["","#3ee6c4","#ffd23f","#ff5c8a"];
+
+// ===== Kérdések =====  d: nehézség (1–3), t: [gyakori, raj, ritka, mélyvízi, krillió]
+const Q=[
+{d:1,q:"Nevezz meg egy gyümölcsöt!",t:["Alma|Banán|Körte|Narancs|Eper|Szőlő","Cseresznye|Meggy|Szilva|Őszibarack/barack|Sárgabarack/kajszi|Görögdinnye/dinnye|Sárgadinnye|Málna|Citrom|Mandarin|Ananász|Kiwi/kivi|Mangó","Ribizli/ribiszke|Áfonya|Szeder|Egres/köszméte|Füge|Gránátalma|Grépfrút/grapefruit|Papaya|Avokádó|Kókuszdió/kókusz|Datolya|Licsi|Lime|Nektarin|Birsalma/birs|Maracuja|Pomelo","Naspolya|Berkenye|Som|Kökény|Csipkebogyó|Datolyaszilva/kaki|Sárkánygyümölcs/pitaya|Csillaggyümölcs/karambola|Kumkvat|Ringló|Faeper|Josta|Galagonya|Homoktövis|Feijoa|Földicseresznye/physalis|Guava|Fügekaktusz","Durián|Rambután|Mangosztán|Jackfruit|Cherimoya|Szapodilla|Tamarillo|Lúcuma|Salak|Longan|Akebia"]},
+{d:1,q:"Nevezz meg egy állatot, ami K betűvel kezdődik!",t:["Kutya|Kecske|Kígyó|Kenguru|Kacsa|Krokodil|Kakas","Koala|Kos|Katicabogár/katica|Kolibri|Keselyű|Kaméleon|Kakadu|Kanári|Kagyló|Kardhal|Kócsag|Kakukk|Kobra|Kanca","Kecskebéka|Kormorán|Kuvasz|Komondor|Kalmár|Krill|Kapibara|Kardszárnyú delfin|Keszeg|Kandúr","Kecsege|Kuvik|Kánya|Kárász|Kárókatona|Koboldmaki|Kajmán|Kondor|Kéklábú szula|Kőszáli kecske|Kabóca|Kullancs|Kukac|Kérész|Kardfogú tigris|Kígyászölyv","Kakapó|Kudu|Kinkaju|Kazuár/kaszuár|Kacsacsőrű emlős|Kvagga|Kolobusz|Kuszkusz|Kiang"]},
+{d:1,q:"Nevezz meg egy hangszert!",t:["Gitár|Zongora|Dob|Hegedű|Furulya|Trombita","Fuvola|Szaxofon|Cselló/gordonka|Nagybőgő/bőgő|Klarinét|Tangóharmonika/harmonika|Basszusgitár|Orgona|Szintetizátor|Ukulele|Hárfa|Xilofon|Triangulum","Oboa|Fagott|Kürt|Harsona|Tuba|Brácsa/mélyhegedű|Cimbalom|Citera|Tárogató|Csembaló|Bendzsó/banjo|Mandolin|Szájharmonika|Tamburin|Kasztanyetta|Cintányér|Harangjáték/glockenspiel|Üstdob/timpani|Duda|Doromb|Didzseridu|Bongó|Konga|Dzsembe|Szitár|Lant|Balalajka","Tekerőlant/nyenyere|Koboz|Okarina|Pánsíp|Kalimba|Marimba|Vibrafon|Celesta|Angolkürt|Pikoló/piccolo|Szárnykürt|Eufónium|Csörgő|Kolomp","Theremin|Handpan|Erhu|Koto|Duduk|Kora|Nyckelharpa|Sanszen"]},
+{d:1,q:"Nevezz meg egy sportágat!",t:["Labdarúgás/foci/futball|Kosárlabda/kosár|Tenisz|Úszás|Kézilabda/kézi|Röplabda/röpi","Vízilabda/vízi|Atlétika|Futás|Kerékpározás/biciklizés|Ökölvívás/boksz|Jégkorong/hoki|Golf|Síelés/sí|Torna|Asztalitenisz/pingpong|Birkózás|Cselgáncs/judo|Vívás|Karate|Forma-1/autóverseny","Kajak-kenu/kajak/kenu|Evezés|Lovaglás/lovassport|Íjászat|Sakk|Snowboard|Rögbi|Baseball|Amerikai futball/amerikai foci|Krikett|Tollaslabda|Squash|Gördeszka|Szörf|Hegymászás|Falmászás/boulder|Triatlon|Öttusa|Súlyemelés|Műkorcsolya|Gyorskorcsolya|Short track|Darts|Biliárd|Bowling|Teke|MMA|Taekwondo|Szumó|Strandröplabda","Curling|Lacrosse|Krokett|Lovaspóló|Vitorlázás|Bob|Szkeleton|Síugrás|Sífutás|Biatlon|Ritmikus gimnasztika|Műugrás|Műúszás/szinkronúszás|Tájfutás|Ultimate frizbi/frizbi|Floorball|Padel|Kendó|Kick-box|Thai box|Aikido|Ralli|Motokrossz|Pickleball|Korfball","Hurling|Sepak takraw|Kabaddi|Petanque|Quidditch|Víz alatti rögbi|Tchoukball|Bandy|Öklöslabda|Gaelic futball|Pelota|Sakkboksz"]},
+{d:1,q:"Nevezz meg egy színt!",t:["Piros/vörös|Kék|Zöld|Sárga|Fekete|Fehér","Lila|Narancssárga/narancs|Rózsaszín/pink|Barna|Szürke|Bordó|Türkiz","Bézs|Arany|Ezüst|Magenta|Cián|Indigó|Olívazöld/olíva|Mustársárga/mustár|Korall|Krémszín/krém|Mályva|Levendula|Barackszín|Sötétkék|Világoskék|Égszínkék|Tengerkék|Smaragdzöld|Rozsdabarna/rozsda|Okker|Khaki|Fukszia|Ibolya","Karmazsin|Bíbor|Cinóber|Púder|Mentazöld|Vajszín|Elefántcsont|Akvamarin|Terrakotta|Szépia|Ultramarin|Grafit|Antracit|Petrol|Lazac|Sáfrány","Ekrü|Taupe|Celadon|Pervinka|Magnólia|Vermilion"]},
+{d:1,q:"Nevezz meg egy magyar ételt!",t:["Gulyásleves/gulyás|Pörkölt|Lángos|Halászlé|Töltött káposzta|Csirkepaprikás/paprikás csirke","Rántott hús/bécsi szelet|Lecsó|Főzelék|Túrós csusza|Hortobágyi palacsinta|Rakott krumpli|Paprikás krumpli|Babgulyás|Jókai bableves/bableves|Lebbencsleves|Somlói galuska|Palacsinta|Pacalpörkölt/pacal|Kolbász|Hurka","Tökfőzelék|Krumplifőzelék|Sólet|Brassói aprópecsenye|Székelykáposzta|Rakott káposzta|Töltött paprika|Gundel palacsinta|Hideg meggyleves/meggyleves|Gyümölcsleves|Újházi tyúkhúsleves|Húsleves|Tarhonya|Nokedli/galuska|Rántott sajt|Rántott gomba|Kürtőskalács|Bejgli|Dobos torta|Rétes|Pogácsa|Kakaós csiga|Túró Rudi|Zserbó|Krémes","Slambuc|Ludaskása|Vadas|Kocsonya|Tejbegríz|Krumplis tészta/gránátos kocka|Káposztás tészta|Mákos tészta|Grízes tészta|Bukta|Rigó Jancsi|Esterházy torta|Flódni|Fasírt|Szilvásgombóc|Túrógombóc|Libamáj|Csülök pékné módra|Töltött tök|Tojásos nokedli|Pásztortarhonya|Bográcsgulyás","Ciberleves|Kőrözött|Tócsni/lapcsánka/macok|Prósza|Vargabéles|Krumplinudli/nudli|Görhe|Puliszka|Dödölle|Laska|Hamis gulyás|Gombapaprikás"]},
+{d:1,q:"Nevezz meg egy autómárkát!",t:["Suzuki|Škoda/skoda|Toyota|Volkswagen/vw|BMW|Audi|Mercedes|Opel|Ford","Renault|Peugeot|Fiat|Tesla|Ferrari|Lamborghini|Honda|Kia|Hyundai|Mazda|Nissan|Volvo|Porsche|Dacia|Seat|Citroën|Trabant/trabi|Lada","Subaru|Mitsubishi|Jaguar|Land Rover|Mini|Alfa Romeo|Bentley|Rolls-Royce|Aston Martin|Maserati|Bugatti|Chevrolet|Jeep|Dodge|Lexus|Cupra|Smart|Wartburg|Polski Fiat|Zastava/yugo|Moszkvics|Volga|Chrysler|Cadillac|McLaren|BYD|MG|SsangYong|Lancia|Chery|Omoda|Polestar","Koenigsegg|Pagani|Lotus|Rimac|Saab|Daewoo|Rover|Buick|Lincoln|Genesis|Acura|Abarth|Alpine|Lynk & Co|Geely|Great Wall|Nio|Xpeng|Rivian|Lucid|Hummer|Pontiac|Tatra|Aro|Isuzu|Daihatsu|Proton|Tata|Mahindra|Barkas|Zaporozsec","Spyker|Wiesmann|De Tomaso|DeLorean|Lagonda|Hispano-Suiza|Borgward|Simca|Talbot|Vauxhall|Holden|Morgan|TVR|Caterham|Zenvo|Puch|Magomobil"]},
+{d:1,q:"Nevezz meg egy testrészt!",t:["Kéz|Láb|Fej|Szem|Orr|Száj|Fül","Kar|Ujj|Haj|Has|Hát|Térd|Váll|Nyak|Fog|Nyelv|Könyök|Talp|Szív|Tüdő|Agy|Arc|Homlok","Boka|Csukló|Sarok|Comb|Vádli|Fenék|Mellkas|Köldök|Áll|Szemöldök|Szempilla|Csípő|Derék|Gerinc|Máj|Vese|Gyomor|Bél|Bőr|Köröm|Ajak|Állkapocs|Halánték|Tarkó|Lapocka|Hónalj|Tenyér|Hüvelykujj|Mutatóujj|Kisujj|Gyűrűsujj|Borda|Koponya|Íny|Mandula|Torok|Gége|Hasnyálmirigy|Lép|Epehólyag|Húgyhólyag|Csigolya|Térdkalács|Sípcsont|Combcsont|Kulcscsont|Szegycsont|Medence","Szivárványhártya|Pupilla|Retina|Dobhártya|Rekeszizom|Nyombél|Vakbél|Pajzsmirigy|Agyalapi mirigy|Mellékvese|Kisagy|Agytörzs|Gerincvelő|Bicepsz|Tricepsz|Achilles-ín|Farizom|Hasizom|Fülcimpa|Orrlyuk|Nyelőcső|Légcső|Hörgő|Ín|Porc|Csontvelő|Lábszár|Alkar|Felkar|Lábujj|Ádámcsutka","Kengyel|Kalapács|Üllő|Tobozmirigy|Nyelvcsap|Körömhold|Csecsnyúlvány|Ékcsont|Rostacsont|Járomcsont"]},
+{d:1,q:"Nevezz meg egy magyar várost!",t:["Budapest|Debrecen|Szeged|Pécs|Győr|Miskolc","Kecskemét|Székesfehérvár/fehérvár|Nyíregyháza|Eger|Sopron|Szombathely|Veszprém|Szolnok|Kaposvár|Tatabánya|Zalaegerszeg|Siófok|Esztergom|Békéscsaba|Hódmezővásárhely|Dunaújváros|Érd|Gödöllő|Szentendre|Vác","Baja|Kiskunfélegyháza|Cegléd|Gyöngyös|Hatvan|Jászberény|Salgótarján|Ózd|Kazincbarcika|Tiszaújváros|Sárospatak|Tokaj|Mosonmagyaróvár|Pápa|Ajka|Tapolca|Keszthely|Hévíz|Nagykanizsa|Szekszárd|Paks|Mohács|Komló|Kalocsa|Makó|Gyula|Orosháza|Szarvas|Karcag|Hajdúszoboszló|Hajdúböszörmény|Kisvárda|Mátészalka|Nyírbátor|Kőszeg|Sárvár|Körmend|Tata|Komárom|Oroszlány|Dunakeszi|Budaörs|Szigetszentmiklós|Monor|Visegrád|Balatonfüred|Kiskunhalas|Kiskőrös|Csongrád|Szentes|Mezőkövesd|Dombóvár|Siklós|Marcali|Barcs|Lenti|Celldömölk|Várpalota|Zirc|Bicske|Gárdony|Mór","Pásztó|Bátonyterenye|Szécsény|Balassagyarmat|Füzesabony|Heves|Tiszafüred|Kunszentmárton|Túrkeve|Mezőtúr|Dévaványa|Sarkad|Battonya|Mórahalom|Kistelek|Szeghalom|Berettyóújfalu|Püspökladány|Polgár|Hajdúnánás|Tiszalök|Vásárosnamény|Fehérgyarmat|Csenger|Záhony|Sátoraljaújhely|Szerencs|Gönc|Putnok|Edelény|Encs|Aszód|Pilisvörösvár|Zsámbék|Biatorbágy|Százhalombatta|Ráckeve|Dabas|Abony|Nagykőrös|Kiskunmajsa|Jánoshalma|Bácsalmás|Bonyhád|Bátaszék|Dunaföldvár|Szigetvár|Harkány|Villány|Nagyatád|Fonyód|Zalaszentgrót|Letenye|Szentgotthárd|Vasvár|Csorna|Kapuvár|Fertőd|Pannonhalma|Enying|Polgárdi|Tamási|Csurgó|Sárbogárd","Pálháza|Igal|Zalakaros|Bük|Csepreg|Répcelak|Őriszentpéter|Berhida|Ócsa|Jánossomorja|Lengyeltóti|Nagybajom"]},
+{d:1,q:"Nevezz meg egy madarat!",t:["Galamb|Veréb|Sas|Bagoly|Fecske|Gólya|Hattyú|Papagáj","Rigó|Cinege/cinke|Varjú|Holló|Szarka|Kakukk|Harkály/fakopáncs|Pingvin|Strucc|Flamingó|Pelikán|Sirály|Páva|Kolibri|Tyúk|Kacsa|Lúd/liba|Pulyka|Sólyom|Héja|Fülemüle/csalogány|Pacsirta|Gerle|Daru","Szajkó|Csóka|Seregély|Pinty|Zöldike|Tengelic|Vörösbegy|Ökörszem|Szalakóta|Gyurgyalag|Búbosbanka|Jégmadár|Bölömbika|Szürke gém/gém|Kócsag|Kárókatona/kormorán|Vöcsök|Szárcsa|Vízityúk|Bíbic|Túzok|Fácán|Fogoly|Fürj|Ölyv|Kerecsensólyom/kerecsen|Rétisas|Szirti sas|Keselyű|Kondor|Uhu|Fülesbagoly|Gyöngybagoly|Kuvik|Macskabagoly|Albatrosz|Tukán|Kakadu|Ara|Hullámos papagáj|Nimfapapagáj|Kanári|Emu|Kivi|Csíz|Sármány|Barázdabillegető|Molnárfecske|Füsti fecske|Sarlósfecske|Feketerigó","Nádirigó|Cigánycsuk|Házi rozsdafarkú/rozsdafarkú|Légykapó|Hantmadár|Fakusz|Csuszka|Királyka|Őszapó|Függőcinege|Nyaktekercs|Fekete harkály|Zöld küllő|Lappantyú|Haris|Guvat|Szerkő|Csér|Gulipán|Gólyatöcs|Goda|Kanalasgém|Fekete gólya|Kerceréce|Tőkés réce|Böjti réce|Nyári lúd|Bütykös hattyú|Kabasólyom|Kék vércse|Vörös vércse|Kígyászölyv|Darázsölyv|Barna rétihéja|Parlagi sas|Nandu|Batla","Kakapó|Kéklábú szula|Lunda|Paradicsommadár|Lírafarkú madár|Hoacin|Kvézál/quetzal|Dodó"]},
+{d:1,q:"Nevezz meg egy zöldséget!",t:["Krumpli/burgonya|Sárgarépa/répa|Paradicsom|Uborka|Vöröshagyma/hagyma|Paprika","Káposzta|Fejes saláta/saláta|Brokkoli|Karfiol|Cukkini|Padlizsán|Spenót|Fokhagyma|Zeller|Borsó|Bab|Kukorica|Retek|Sütőtök/tök|Petrezselyem","Kelkáposzta|Kelbimbó|Karalábé|Cékla|Póréhagyma/póré|Újhagyma|Lilahagyma|Lilakáposzta|Spárga|Articsóka|Édeskömény|Rukkola|Mángold|Csicseriborsó|Lencse|Batáta/édesburgonya|Paszternák|Torma|Gyömbér|Jégsaláta|Okra|Zöldbab|Fehérrépa|Patisszon|Spárgatök","Csicsóka|Feketegyökér|Kínai kel|Pak choi/bok choy|Galambbegy|Sóska|Zsázsa|Tarlórépa|Karórépa|Salotta/mogyoróhagyma|Medvehagyma|Endívia|Radicchio|Cikória|Római saláta|Lóbab|Jamgyökér|Manióka/kasszava|Taro|Wasabi|Daikon|Rebarbara","Romanesco|Jicama|Lótuszgyökér|Kardbab|Kínai articsóka|Kivano"]},
+{d:1,q:"Nevezz meg egy bútordarabot!",t:["Asztal|Szék|Ágy|Szekrény|Kanapé/szófa|Fotel","Könyvespolc/polc|Komód|Éjjeliszekrény|Íróasztal|Heverő|Pad|Sámli/zsámoly|Fogas|Cipősszekrény|Ruhásszekrény|Dohányzóasztal|Étkezőasztal|Hintaszék|Babzsák","Tálaló|Vitrin|Tévéállvány|Bárszék|Puff|Sarokülő|Franciaágy|Emeletes ágy|Kiságy|Bölcső|Pamlag|Fésülködőasztal|Előszobafal|Konyhaszekrény|Gardrób|Láda|Irodaszék|Forgószék|Kanapéágy|Rekamié|Ottomán|Sezlon","Kredenc|Sublót|Szekreter|Pohárszék|Ülőke|Lábtartó|Konzolasztal|Állótükör|Paraván|Térelválasztó|Karosszék|Kerevet|Dívány|Ágyneműtartó|Bárpult","Trónus|Pulpitus|Baldachinos ágy|Lóca|Tulipános láda|Stelázsi"]},
+{d:1,q:"Nevezz meg egy virágot!",t:["Rózsa|Tulipán|Napraforgó|Margaréta|Liliom|Pipacs","Százszorszép|Ibolya|Nárcisz|Hóvirág|Gyöngyvirág|Orchidea|Levendula|Szegfű|Muskátli|Krizantém|Árvácska|Jácint|Gerbera|Dália|Kardvirág/gladiólusz|Pitypang/gyermekláncfű|Kamilla|Búzavirág|Bazsarózsa/pünkösdi rózsa|Nőszirom/írisz|Krókusz","Petúnia|Begónia|Ciklámen|Kála|Hortenzia|Azálea|Leander|Mikulásvirág|Amarillisz|Kankalin|Hérics|Boglárka|Harangvirág|Szarkaláb|Nefelejcs|Oroszlánszáj|Viola|Iszalag/klematisz|Lótusz|Tavirózsa|Cickafark|Körömvirág|Bársonyvirág/büdöske|Kokárdavirág|Rudbekia|Őszirózsa|Kasvirág|Mimóza|Jázmin","Tátika|Csillagfürt|Fátyolvirág|Rézvirág/cínia|Pillangóvirág|Verbéna|Lobélia|Porcsinrózsa|Tárnics|Kockás liliom|Kökörcsin|Szellőrózsa|Sisakvirág|Hunyor|Gardénia|Frézia|Anemóna|Liziantusz","Rafflézia|Titánbuzogány|Papagájvirág|Havasi gyopár|Protea|Pilisi len"]},
+{d:1,q:"Nevezz meg egy szakmát vagy foglalkozást!",t:["Orvos|Tanár|Rendőr|Ápoló/nővér|Szakács|Programozó/informatikus","Mérnök|Ügyvéd|Pék|Fodrász|Tűzoltó|Pilóta|Sofőr/buszsofőr|Kőműves|Asztalos|Villanyszerelő|Vízvezeték-szerelő/vízszerelő|Eladó|Pincér|Könyvelő|Fogorvos|Állatorvos|Színész|Zenész|Építész|Postás|Katona|Bíró|Gyógyszerész|Pszichológus|Újságíró|Festő","Ács|Lakatos|Hegesztő|Kovács|Cipész|Szabó|Varrónő|Kertész|Hentes/mészáros|Cukrász|Fényképész/fotós|Grafikus|Fordító|Tolmács|Régész|Történész|Biológus|Kémikus|Fizikus|Matematikus|Csillagász|Közjegyző|Bankár|Pénztáros|Recepciós|Titkár|Takarító|Portás|Kalauz|Mozdonyvezető|Kamionsofőr|Futár|Mentőtiszt/mentős|Szülésznő|Gyógytornász|Masszőr|Kozmetikus|Tetováló|Bűvész|Bohóc|Táncos|Énekes|Rendező|Operatőr|Író|Költő|Szobrász|Pap/lelkész|Tanító|Óvónő/óvodapedagógus|Professzor|Kutató|Művezető|Földmérő|Statikus|Burkoló|Tetőfedő|Bádogos|Gépész|Autószerelő|Kéményseprő|Méhész|Halász|Vadász|Erdész|Földműves/gazda|Bányász|Tengerész|Kapitány|Űrhajós|Diplomata|Polgármester|Politikus|Youtuber|Influenszer|Edző|Sportoló","Kádár|Bognár|Üveges|Órás|Ötvös/ékszerész|Könyvkötő|Nyomdász|Hangszerész|Zongorahangoló|Kárpitos|Szűcs|Kalapos|Fazekas|Kosárfonó|Molnár|Tímár|Kőfaragó|Restaurátor|Kurátor|Könyvtáros|Levéltáros|Logopédus|Dietetikus|Aneszteziológus|Radiológus|Optikus|Fogtechnikus|Nyomozó/detektív|Testőr|Kaszkadőr|Sommelier/borszakértő|Barista|Csapos/pultos|Krupié|Aktuárius|Bróker|Darukezelő|Targoncás|Mozigépész|Világosító|Súgó|Díszlettervező|Jelmeztervező|Sminkes|Hangmérnök|Lakberendező|Tájépítész|Várostervező/urbanista|Geológus|Meteorológus|Vulkanológus|Ornitológus|Paleontológus|Nyelvész|Filozófus|Kántor|Harangozó|Gondnok|Kocsis|Lovász|Pásztor|Csikós|Kanász|Juhász|Gulyás","Mézeskalácsos|Gyertyaöntő|Szitakötő|Késköszörűs|Lámpagyújtogató|Üstfoltozó|Bábos|Kötélverő|Kékfestő|Pipakészítő|Csizmadia|Harangöntő"]},
+{d:1,q:"Nevezz meg egy kutyafajtát!",t:["Németjuhász/német juhász|Labrador|Tacskó|Magyar vizsla/vizsla|Golden retriever/golden|Yorkshire terrier/yorki","Puli|Francia bulldog|Husky|Mopsz|Uszkár|Angol bulldog/bulldog|Komondor|Kuvasz|Beagle|Rottweiler|Dobermann|Border collie|Pumi|Shih tzu|Máltai selyemkutya/máltai|Dalmata|Bernáthegyi|Pitbull|Jack Russell terrier/jack russell|Csivava/chihuahua","Magyar agár|Drótszőrű vizsla|Boxer|Cocker spániel/spániel|Collie|Schnauzer|Shiba inu|Akita|Szamojéd|Alaszkai malamut/malamut|Berni pásztor|Corgi|Bichon havanese|Bichon frisé|Pomerániai törpespicc/pomerániai|Spicc|Agár|Whippet|Német dog|Masztiff|Újfundlandi|Leonbergi|Csau csau|Shar pei|Bullterrier|Staffordshire terrier/staffi/amstaff|Weimari vizsla|Rhodesiai ridgeback|Belga juhász/malinois|Ausztrál juhász|Basset hound/basset|Véreb|Cavalier King Charles spániel/cavalier|Pekingi palotakutya|Lhasa apso|Papillon|Afgán agár|Sheltie|Cane corso|Bordeaux-i dog|West highland white terrier/westie|Skót terrier|Foxterrier|Airedale terrier","Mudi|Erdélyi kopó|Basenji|Saluki|Orosz agár/borzoi|Ír farkaskutya|Kaukázusi juhász|Közép-ázsiai juhász|Tibeti masztiff|Tibeti terrier|Briard|Bobtail|Hovawart|Keeshond|Schipperke|Mexikói meztelen kutya/xolo|Bedlington terrier|Bullmasztiff|Boerboel|Kangal|Lagotto romagnolo|Pointer|Ír szetter/szetter|Bolognese|Coton de Tulear|Landseer|Bergamói juhász|Kínai meztelen kutya","Azawakh|Catahoula|Norvég lundehund|Telomian|Thai ridgeback|Otterhound|Sloughi|Chinook"]},
+{d:1,q:"Nevezz meg egy pizzafeltétet!",t:["Sonka|Mozzarella/sajt|Gomba|Szalámi|Kukorica|Paradicsomszósz","Ananász|Bacon|Kolbász|Hagyma|Olívabogyó/olajbogyó|Paprika|Csirke|Tonhal|Pepperoni|Tojás|Tejföl|Erős paprika/chili|Rukkola|Prosciutto/pármai sonka","Szardella|Kapribogyó|Articsóka|Spenót|Brokkoli|Padlizsán|Cukkini|Feta|Gorgonzola|Parmezán|Kecskesajt|Ricotta|Darált hús|Gyros|Garnélarák/garnéla|Kagyló|Tenger gyümölcsei|Lilahagyma|Jalapeño|Bazsalikom|Oregánó|Fokhagyma|Szárított paradicsom|Koktélparadicsom|Füstölt sajt|Trappista|Lazac|Mascarpone|Pesto|BBQ szósz/barbecue|Pancetta|Speck|Nduja","Körte|Dió|Füge|Méz|Szarvasgomba/truffel|Burrata|Bresaola|Kéksajt|Camembert|Brie|Sült tök|Krumpli|Virsli|Tükörtojás|Kebab|Kimchi|Pirított hagyma|Marhahús|Pulled pork|Kacsamell/kacsa|Hamburgerhús","Banán|Nutella/csokoládé|Pacal|Lecsó|Kaviár|Polip|Tintahal|Savanyú káposzta|Túró|Sárgadinnye"]},
+{d:1,q:"Nevezz meg egy gyakori magyar vezetéknevet!",t:["Nagy|Kovács|Tóth|Szabó|Horváth","Varga|Kiss|Molnár|Németh|Farkas|Balogh|Papp|Takács|Juhász|Lakatos|Mészáros","Oláh|Simon|Rácz|Fekete|Szilágyi|Török|Fehér|Balázs|Gál|Kis|Szűcs|Kocsis|Orsós|Pintér|Fodor|Szalai|Sipos|Magyar|Lukács|Gulyás|Biró|Király|László|Katona|Jakab|Bogdán|Balog|Sándor|Boros|Fazekas|Kelemen|Antal|Somogyi|Orosz|Fülöp|Veres|Vincze|Hegedűs|Deák|Budai|Pap|Bálint|Pál|Illés|Vörös|Vass|Bognár|Lengyel|Fábián|Bodnár|Hajdu|Halász|Jónás|Kozma|Máté|Székely","Gáspár|Pásztor|Bakos|Dudás|Major|Orbán|Virág|Barna|Novák|Soós|Tamás|Nemes|Pataki|Balla|Faragó|Kerekes|Borbély|Barta|Péter|Szekeres|Csonka|Mezei|Márton|Sárközi|Berki|Márkus|Szőke|Lőrinc|Kun|Szénási|Erdős|Halmi|Bartos|Hegyi|Ács|Csizmadia|Bencze|Vida|Szekér|Kardos|Szöllősi|Tóthné","Ördög|Batthyány|Széchenyi|Esterházy|Zichy|Wesselényi|Csáky|Apponyi|Bánffy|Teleki|Gyökér|Pöttyös"]},
+{d:1,q:"Nevezz meg egy magyar keresztnevet!",t:["László|Mária|István|József|Erzsébet|János","Zoltán|Sándor|Gábor|Ferenc|Attila|Péter|Tamás|Katalin|Éva|Ilona|Anna|Zsuzsanna|Judit|Ágnes|Andrea|Ildikó|Krisztina|Erika|Margit|Hanna|Luca|Dominik|Bence|Levente|Máté|Olivér|Dániel|Ádám|Balázs|Csaba|Tibor|György|Imre|Lajos|Mihály|András|Róbert|Norbert|Viktor|Gergely|Dávid","Zsófia|Eszter|Réka|Nóra|Petra|Lilla|Dóra|Fanni|Boglárka|Emma|Zoé|Lili|Léna|Hanga|Jázmin|Kitti|Szilvia|Mónika|Tímea|Edit|Gabriella|Viktória|Orsolya|Beáta|Anita|Barbara|Nikolett|Zsanett|Bianka|Vivien|Rita|Melinda|Enikő|Csilla|Kinga|Emese|Piroska|Rozália|Irén|Magdolna|Julianna|Teréz|Gizella|Etelka|Ibolya|Marianna|Noémi|Adrienn|Klára|Veronika|Marcell|Milán|Zalán|Botond|Barnabás|Benedek|Noel|Kristóf|Márk|Ákos|Krisztián|Patrik|Roland|Richárd|Szabolcs|Gyula|Béla|Miklós|Pál|Károly|Antal|Jenő|Ernő|Dezső|Kálmán|Árpád|Géza|Vilmos|Endre|Csongor|Kornél|Áron|Benjámin|Vince|Bálint|Martin|Kevin|Hunor|Koppány|Ábel|Nimród","Zsombor|Medárd|Keve|Ajtony|Torda|Álmos|Emőd|Kende|Zétény|Jácint|Szilveszter|Huba|Előd|Bulcsú|Örs|Győző|Lóránt|Zente|Abigél|Flóra|Liliána|Kamilla|Szonja|Panna|Csenge|Zselyke|Villő|Ilka|Tünde|Aranka|Jolán|Borbála|Szende|Gyöngyvér|Napsugár|Hajnalka","Bodza|Áfonya|Gyopár|Szellő|Csillag|Boróka|Kincső|Kunigunda|Ajna|Eperke|Zengő|Tas"]},
+{d:1,q:"Nevezz meg valamit, ami egy építkezésen található!",t:["Daru|Tégla|Beton|Betonkeverő|Védősisak/sisak|Állvány/állványzat","Homok|Cement|Markoló|Kotrógép|Talicska|Lapát|Zsalu/zsaluzat|Kalapács|Vasbeton|Acél|Habarcs|Kavics|Láthatósági mellény/mellény|Konténer|Mobil WC/toi-toi|Teherautó|Dömper|Munkavédelmi bakancs/bakancs|Kőműves|Gázbeton/ytong","Betonpumpa|Mixerkocsi/mixer|Toronydaru|Autódaru|Targonca|Homlokrakodó|Úthenger|Vibrolap|Betonvibrátor|Fúrógép|Flex/sarokcsiszoló|Létra|Vízmérték|Mérőszalag|Szintező|Raklap|Polisztirol/nikecell|Kőzetgyapot|Gipszkarton|Vakolat|Csempe|Betonacél|Kengyel|Födém|Alap|Palló|Építési kerítés|Építési tábla|Művezető|Ács|Vasszerelő|Gépkezelő|Kompresszor|Áramfejlesztő/aggregát","Távtartó|Kötözőhuzal/drót|Zsalupanel|Dúc|Statikus|Építési napló|Kiviteli terv|Résfal|Cölöp|Szádfal|Geotextil|Bitumen|Vízszigetelés|Áthidaló|Koszorú|Pillér|Gerenda|Szarufa|Cserép|Térkő|Szegélykő|Aszfalt|Zúzottkő|Murva|Kitűzés","Szintezőléc|Teodolit|Mérőállomás|Próbakocka|Roskadásmérő|Kútgyűrű"]},
+{d:1,q:"Nevezz meg egy rovart!",t:["Hangya|Méh|Légy|Szúnyog|Lepke/pillangó|Katicabogár/katica","Darázs|Szöcske|Tücsök|Csótány|Bolha|Tetű|Szitakötő|Cserebogár|Szentjánosbogár|Imádkozó sáska/sáska|Poloska|Moly|Termesz|Dongó|Kabóca|Lódarázs","Szarvasbogár|Orrszarvúbogár|Galacsinhajtó/ganajtúró|Zsizsik|Krumplibogár/burgonyabogár|Kérész|Fátyolka|Levéltetű|Pajzstetű|Bögöly|Muslica|Lótetű|Fülbemászó|Ezüstös pikkelyke|Pávaszem|Fecskefarkú lepke|Citromlepke|Káposztalepke|Futrinka|Csíkbogár|Lisztbogár|Selyemlepke/selyemhernyó|Atlaszlepke","Botsáska|Vándorsáska|Gyászcincér|Havasi cincér|Hőscincér|Nünüke|Rózsabogár|Pattanóbogár|Hangyaleső|Skorpiólegy|Tegzes|Álkérész","Góliátbogár|Herkulesbogár|Orchideasáska|Bombázóbogár|Weta|Kardinálisbogár"]},
+{d:1,q:"Nevezz meg egy tésztafajtát!",t:["Spagetti|Penne|Makaróni|Lasagne|Nokedli/galuska|Csigatészta/csiga","Fusilli/orsótészta|Farfalle/masni|Tagliatelle|Ravioli|Tortellini|Cérnametélt|Szarvacska|Tarhonya|Lebbencs|Gnocchi|Rigatoni|Linguine|Fettuccine|Kagylótészta|Széles metélt/metélt|Csusza|Kockatészta","Cannelloni|Orecchiette|Pappardelle|Tortelloni|Conchiglie|Ditalini|Orzo|Bucatini|Capellini/angyalhaj|Vermicelli|Ramen|Udon|Soba|Rizstészta|Betűtészta|Eperlevél|Csillagtészta|Fodros kocka","Strozzapreti|Trofie|Cavatappi|Radiatori|Gemelli|Mafaldine|Paccheri|Tortiglioni|Casarecce|Garganelli|Agnolotti|Cappelletti|Pici|Bigoli|Malloreddus|Pizzoccheri|Pierogi|Varenyiki|Pelmenyi","Lorighittas|Su filindeu|Busiate|Corzetti|Fregola|Testaroli"]},
+{d:1,q:"Nevezz meg egy szerszámot!",t:["Kalapács|Csavarhúzó|Fűrész|Fogó|Csavarkulcs/villáskulcs|Fúrógép/fúró","Vízmérték|Mérőszalag/colstok|Ásó|Lapát|Gereblye|Kapa|Fejsze/balta|Véső|Reszelő|Csiszolópapír/smirgli|Olló|Sniccer|Satu|Csípőfogó|Imbuszkulcs|Létra|Sarokcsiszoló/flex|Dekopírfűrész|Ütvefúró|Csavarbehajtó","Gyalu|Ráspoly|Kombinált fogó|Franciakulcs|Dugókulcs|Racsni|Nyomatékkulcs|Pillanatszorító|Fűrészbak|Kőműveskanál|Glettvas|Simító|Bontókalapács|Feszítővas|Csákány|Talicska|Szintező|Derékszög|Tolómérő|Mikrométer|Forrasztópáka|Hegesztő|Ragasztópisztoly|Szegezőgép|Tűzőgép|Csempevágó|Fémfűrész|Láncfűrész|Körfűrész|Szalagcsiszoló|Marógép|Gérvágó|Kompresszor|Hőlégfúvó|Multiméter","Vízpumpafogó|Szegkiemelő|Menetfúró|Menetmetsző|Dörzsár|Pontozó|Karcolótű|Faragókés|Kaparó|Spakli|Fugázó|Kitűzőzsinór|Függőón|Lyukfűrész|Koronafúró","Bárd|Szekerce|Kaszakő|Üllő|Fújtató|Harapófogó"]},
+
+{d:2,q:"Nevezz meg egy magyar megyét!",t:["Pest|Bács-Kiskun|Borsod-Abaúj-Zemplén/borsod","Győr-Moson-Sopron|Hajdú-Bihar|Fejér|Csongrád-Csanád/csongrád|Somogy|Baranya","Veszprém|Szabolcs-Szatmár-Bereg/szabolcs|Heves|Zala|Vas|Komárom-Esztergom","Békés|Jász-Nagykun-Szolnok","Tolna|Nógrád"]},
+{d:2,q:"Nevezz meg egy folyót, ami átfolyik Magyarországon!",t:["Duna|Tisza","Dráva|Rába|Maros|Körös|Sajó|Zagyva","Hernád|Ipoly|Szamos|Bodrog|Kraszna|Sió|Sebes-Körös|Fehér-Körös|Fekete-Körös|Kettős-Körös|Hármas-Körös|Berettyó|Mura|Lajta|Túr|Zala","Rinya|Marcal|Kapos|Sárvíz|Tarna|Bódva|Hejő|Galga|Gyöngyös|Répce|Hortobágy","Szinva|Rákos-patak|Ér|Pinka|Lapincs|Kösely|Rábca"]},
+{d:1,q:"Nevezz meg egy európai fővárost!",t:["Párizs|London|Berlin|Róma|Bécs|Madrid","Prága|Varsó|Pozsony|Amszterdam|Brüsszel|Lisszabon|Athén|Budapest|Bukarest|Moszkva|Stockholm|Oslo|Koppenhága|Helsinki|Dublin|Kijev","Zágráb|Belgrád|Ljubljana|Szófia|Bern|Tallinn|Riga|Vilnius|Reykjavík|Szkopje|Tirana|Szarajevó|Kisinyov|Minszk|Luxembourg/luxemburg","Valletta|Monaco|Nicosia|Ankara|Tbiliszi|Jereván|Baku|Vatikánváros/vatikán","Vaduz|Andorra la Vella|San Marino|Pristina|Podgorica"]},
+{d:2,q:"Nevezz meg egy kémiai elemet!",t:["Oxigén|Hidrogén|Szén|Vas|Arany|Nitrogén","Ezüst|Hélium|Réz|Nátrium|Klór|Kalcium|Alumínium|Higany|Ólom|Urán|Kén|Szilícium|Kálium|Cink|Magnézium|Foszfor","Neon|Lítium|Platina|Titán|Ón|Nikkel|Króm|Kobalt|Fluor|Jód|Argon|Bróm|Plutónium|Rádium|Volfrám/wolfram|Mangán|Bór|Berillium|Arzén|Kripton|Xenon|Radon|Polónium","Germánium|Szelén|Rubídium|Stroncium|Cirkónium|Nióbium|Molibdén|Technécium|Ruténium|Ródium|Palládium|Kadmium|Indium|Antimon|Tellúr|Cézium|Bárium|Lantán|Cérium|Neodímium|Európium|Gadolínium|Hafnium|Tantál|Rénium|Ozmium|Irídium|Tallium|Bizmut|Francium|Aktínium|Tórium|Neptúnium|Amerícium|Kűrium|Einsteinium|Fermium|Nobélium|Szkandium|Vanádium|Gallium|Asztácium|Prométium","Ittrium|Prazeodímium|Szamárium|Terbium|Diszprózium|Holmium|Erbium|Túlium|Itterbium|Lutécium|Protaktínium|Berkélium|Kalifornium|Mendelévium|Laurencium|Rutherfordium|Dubnium|Sziborgium|Bohrium|Hasszium|Meitnérium|Darmstadtium|Röntgenium|Kopernícium|Nihónium|Fleróvium|Moszkóvium|Livermórium|Tenesszium|Oganeszon"]},
+{d:1,np:1,q:"Nevezz meg egy Magyarországgal szomszédos országot!",t:["Ausztria|Románia","Szlovákia","Horvátország|Szerbia","Ukrajna","Szlovénia"]},
+{d:2,q:"Nevezz meg egy Balaton-parti települést!",t:["Siófok|Balatonfüred|Keszthely|Tihany","Balatonalmádi|Fonyód|Balatonboglár|Badacsonytomaj/badacsony|Balatonlelle|Zamárdi|Balatonföldvár|Szigliget|Balatonkenese","Balatonfűzfő|Révfülöp|Balatonszárszó|Balatonszemes|Balatonmáriafürdő|Vonyarcvashegy|Gyenesdiás|Csopak|Alsóörs|Zánka|Balatonakali|Balatonfenyves|Balatonszepezd","Balatonkeresztúr|Balatonberény|Balatongyörök|Balatonederics|Ábrahámhegy|Balatonakarattya|Balatonvilágos|Paloznak|Balatonudvari|Szántód|Balatonőszöd|Balatonszabadi","Badacsonytördemic|Balatonrendes|Örvényes"]},
+{d:2,np:1,q:"Nevezz meg egy budapesti Duna-hidat!",t:["Lánchíd/széchenyi lánchíd|Erzsébet híd|Margit híd","Szabadság híd|Petőfi híd|Árpád híd","Rákóczi híd/lágymányosi híd|Megyeri híd","Északi összekötő vasúti híd|Déli összekötő vasúti híd|Gubacsi híd","Kvassay híd|Hajógyári-szigeti híd"]},
+{d:2,q:"Nevezz meg egy magyar költőt vagy írót!",t:["Petőfi Sándor|Arany János|József Attila|Ady Endre|Jókai Mór","Móricz Zsigmond|Mikszáth Kálmán|Babits Mihály|Kosztolányi Dezső|Radnóti Miklós|Gárdonyi Géza|Vörösmarty Mihály|Karinthy Frigyes|Molnár Ferenc|Szabó Magda|Kölcsey Ferenc|Örkény István|Weöres Sándor|Fekete István","Kertész Imre|Esterházy Péter|Krasznahorkai László|Márai Sándor|Tóth Árpád|Juhász Gyula|Illyés Gyula|Németh László|Pilinszky János|Nagy László|Zrínyi Miklós|Balassi Bálint|Csokonai Vitéz Mihály|Berzsenyi Dániel|Madách Imre|Katona József|Kazinczy Ferenc|Tamási Áron|Szerb Antal|Rejtő Jenő|Nemes Nagy Ágnes|Kányádi Sándor|Varró Dániel|Lackfi János|Nádas Péter|Spiró György|Szabó Lőrinc|Csáth Géza|Kaffka Margit|Mándy Iván|Tersánszky Józsi Jenő|Janus Pannonius","Vajda János|Faludy György|Sütő András|Ottlik Géza|Mészöly Miklós|Parti Nagy Lajos|Tandori Dezső|Petri György|Bodor Ádám|Dragomán György|Grecsó Krisztián|Tóth Krisztina|Kukorelly Endre|Juhász Ferenc|Kovács András Ferenc|Pázmány Péter|Mikes Kelemen|Tinódi Lantos Sebestyén|Kisfaludy Károly|Kisfaludy Sándor|Eötvös József|Kemény Zsigmond|Jósika Miklós|Tompa Mihály|Bródy Sándor","Szilágyi Domokos|Hajnóczy Péter|Komjáthy Jenő|Reviczky Gyula|Bornemisza Péter|Heltai Gáspár|Szécsi Margit|Térey János|Kemény István"]},
+{d:2,q:"Nevezz meg egy fafajtát!",t:["Tölgy|Fenyő|Nyírfa/nyír|Bükk|Fűzfa/fűz","Juhar|Hárs|Akác|Gesztenye|Diófa/dió|Nyárfa/nyár|Platán|Kőris|Gyertyán|Lucfenyő|Erdeifenyő|Jegenye|Szomorúfűz|Cseresznyefa|Almafa|Körtefa|Szilvafa|Pálma|Tuja","Éger|Szil|Berkenye|Vörösfenyő|Jegenyefenyő|Tiszafa|Cédrus|Ciprus|Mamutfenyő|Ginkgo|Magnólia|Eperfa|Bálványfa|Ostorfa|Mogyoró|Olajfa|Fügefa|Eukaliptusz|Baobab/majomkenyérfa|Mahagóni|Tíkfa|Ébenfa|Balsafa|Császárfa|Feketefenyő|Vadkörte|Vadalma|Kocsányos tölgy|Csertölgy|Molyhos tölgy|Madárcseresznye","Mezei juhar|Korai juhar|Hegyi juhar|Kislevelű hárs|Ezüsthárs|Mocsárciprus|Duglászfenyő|Libanoni cédrus|Atlaszcédrus|Hamisciprus|Parafatölgy|Tulipánfa|Szivarfa|Lepényfa/gledícsia|Japánakác|Mandulafa|Barackfa|Naspolya|Galagonya|Som|Fekete nyár|Rezgő nyár|Fehér nyár","Wollemi fenyő|Sárkányfa|Kenyérfa|Kámforfa|Banjánfüge|Pekándió|Hikori|Szantálfa|Vasfa"]},
+{d:2,q:"Nevezz meg egy pénznemet!",t:["Forint|Euró/euro|Dollár","Font|Jen|Rubel|Frank|Korona|Lej|Jüan/renminbi|Zloty","Rúpia|Líra|Kuna|Dinár|Hrivnya|Real|Peso|Won|Leva|Pengő|Márka|Schilling|Drachma|Peseta|Tallér","Rand|Baht|Ringgit|Dirham|Riál|Sékel|Naira|Rupiah|Dong|Szom|Tenge|Manat|Lari|Dram|Lek|Denár|Fillér|Krajcár|Garas|Dukát|Ecu|Kip|Kyat|Taka|Afgáni|Birr|Cedi|Shilling","Tugrik|Paanga|Vatu|Ngultrum|Balboa|Lempira|Quetzal|Colón|Guaraní|Bolívar|Sol|Nakfa|Kwanza|Ouguiya|Lilangeni|Loti|Pula"]},
+{d:2,q:"Nevezz meg egy országot, ami M betűvel kezdődik!",t:["Magyarország|Mexikó","Marokkó|Málta|Monaco|Mongólia|Madagaszkár","Malajzia|Moldova|Montenegró|Maldív-szigetek|Mianmar","Mali|Mauritius|Mozambik|Mauritánia|Macedónia","Malawi|Mikronézia|Marshall-szigetek"]},
+{d:2,q:"Nevezz meg egy égitestet a Naprendszerben!",t:["Föld|Hold|Nap|Mars","Jupiter|Szaturnusz|Vénusz|Merkúr|Neptunusz|Uránusz","Plútó|Ceres|Phobosz|Deimosz|Io|Európa|Ganümédész|Kallisztó|Titán|Enceladus","Triton|Charon|Eris|Makemake|Haumea|Miranda|Titánia|Oberon|Rhea|Iapetus|Mimas|Dione|Vesta|Pallas|Juno|Halley-üstökös","Sedna|Quaoar|Orcus|Gonggong|Arrokoth|Hyperion|Phoebe|Proteus|Nereida|Umbriel|Ariel|Amalthea|Bennu|Ryugu"]},
+{d:2,q:"Nevezz meg egy fűszert vagy fűszernövényt!",t:["Só|Feketebors/bors|Pirospaprika/fűszerpaprika|Fahéj|Oregánó","Bazsalikom|Kakukkfű|Rozmaring|Petrezselyem|Köménymag/kömény|Szegfűszeg|Majoránna|Szerecsendió|Gyömbér|Kurkuma|Vanília|Babérlevél/babér|Fokhagyma|Chili|Kapor|Menta|Curry","Koriander|Római kömény|Kardamom|Csillagánizs|Ánizs|Zsálya|Tárkony|Lestyán|Borsikafű|Metélőhagyma/snidling|Szezámmag/szezám|Mustármag|Sáfrány|Görögszéna|Édeskömény|Citromfű|Szumák|Zatar|Garam masala|Szegfűbors|Rózsabors|Cayenne-bors|Füstölt paprika|Torma|Wasabi|Mák","Ördöggyökér/asafoetida|Galangal|Mahleb|Tonkabab|Feketekömény/nigella|Kaffir lime levél|Izsóp|Turbolya|Szecsuáni bors|Mangópor|Hibiszkusz|Levendula|Medvehagyma|Ras el hanout","Paradicsommag|Kubeba|Hosszú bors|Anardana|Annatto|Epazote"]},
+{d:2,q:"Nevezz meg egy magyar márkát vagy céget!",t:["Túró Rudi|Pick|MOL|OTP|Zsolnay|Herendi","Szentkirályi|Borsodi|Dreher|Unicum/zwack|Győri Keksz|Tibi csoki|Balaton szelet|Sport szelet|Negro|Hell|Szerencsi|Richter Gedeon|Magyar Telekom|Ikarus|Tungsram|Rába|Ganz|Univer|Szamos marcipán|Wizz Air|Pöttyös","Globus|Piros Arany|Kométa|Gyulai kolbász|Mizo|Sió|Kőbányai|Soproni|Arany Ászok|Traubi|Bambi|Zalakerámia|Ajka kristály|Csepel kerékpár|Pannónia motor|Videoton|Orion|Tisza cipő|Graboplast|4iG|MVM|Medve sajt|Prezi|LogMeIn|NNG|Gundel|Arany Fácán|Herz|Béres csepp|Gyermelyi|Detki keksz|Danubius","Cserpes|Boci csoki|Bonbonetti|Stühmer|Melba kocka|Mackó sajt|Hajdu bojler|Jégbüfé|Taurus|Halasi csipke|Rapsodia","Caola|Elzett|Lehel hűtő|Fabulon"]},
+{d:2,q:"Nevezz meg egy budapesti kerületet vagy városrészt!",t:["Óbuda|Újpest|Kispest|Csepel|Kőbánya|Zugló|Belváros","Józsefváros|Erzsébetváros|Terézváros|Ferencváros|Angyalföld|Rákospalota|Pesterzsébet|Budafok|Lipótváros|Rózsadomb|Kelenföld|Békásmegyer|Pestszentlőrinc|Rákoskeresztúr","Víziváros|Tabán|Lágymányos|Albertfalva|Mátyásföld|Sashalom|Cinkota|Rákosszentmihály|Hűvösvölgy|Pasarét|Svábhegy|Pestszentimre|Rákosliget|Rákoshegy|Rákoscsaba|Wekerletelep|Csillaghegy|Rómaifürdő|Budatétény|Nagytétény|Pesthidegkút|Krisztinaváros|Gazdagrét|Sasad|Farkasrét|Zugliget|Corvin-negyed|Palotanegyed|Várnegyed","Havanna-lakótelep|Gloriett-telep|Ferihegy|Kertváros|Törökőr|Istvánmező|Rákosfalva|Herminamező|Margitsziget|Hajógyári-sziget|Aquincum|Táborhegy|Mátyáshegy|Pacsirtatelep|Akadémiaújtelep|Németvölgy|Orbánhegy|Naphegy|Szentimreváros|Őrmező|Kelenvölgy","Szemeretelep|Madárdomb|Királyerdő|Kossuthfalva|Szabótelep|Óhegy|Kiskelenföld"]},
+{d:2,q:"Nevezz meg egy hungarikumot!",t:["Pálinka|Tokaji aszú|Szegedi szalámi/pick szalámi|Herendi porcelán|Unicum|Rubik-kocka","Gulyás|Halászlé|Puli|Magyar vizsla|Kalocsai paprika/fűszerpaprika|Zsolnay porcelán|Busójárás/busó|Kürtőskalács|Hortobágyi Nemzeti Park|Egri bikavér|Szürkemarha|Mangalica","Hollókő|Halasi csipke|Kalocsai hímzés|Matyó hímzés|Racka|Csabai kolbász|Gyulai kolbász|Makói hagyma|Kodály-módszer|Táncház-módszer|Pannonhalmi Főapátság|Aggteleki-cseppkőbarlang|Hévízi-tó|Szikvíz/szódavíz|Béres csepp|Komondor|Kuvasz","Mudi|Pumi|Magyar agár|Erdélyi kopó|Lovasíjászat|Puskás Ferenc|Gönci kajszi|Szegedi papucs|Hízott libamáj","Magyar akácméz|Szatmári szilvalekvár|Debreceni páros kolbász"]},
+{d:2,q:"Nevezz meg egy magyar királyt vagy fejedelmet!",t:["Szent István/istván|Mátyás király/mátyás|IV. Béla/béla|Árpád","Szent László/lászló|Könyves Kálmán/kálmán|Károly Róbert|Nagy Lajos/lajos|Zsigmond|II. András/andrás|Ferenc József|Géza","Salamon|Orseolo Péter/péter|Aba Sámuel/sámuel|Imre|Ulászló|Habsburg Albert/albert|Ottó|Vencel|Mária Terézia|II. Rákóczi Ferenc/rákóczi|Bethlen Gábor|Bocskai István|Thököly Imre","Szapolyai János/szapolyai|Ferdinánd|Rudolf|Miksa|Lipót|II. József/kalapos király|IV. Károly|Álmos|Taksony|Mária királynő","Fajsz|Zoltán fejedelem|Kurszán|Előd"]},
+{d:2,q:"Nevezz meg egy görög istent vagy istennőt!",t:["Zeusz|Poszeidón|Hádész|Athéné|Aphrodité|Apollón","Árész|Hermész|Héra|Artemisz|Dionüszosz|Héphaisztosz|Démétér|Hesztia|Erósz|Pán","Perszephoné|Hekaté|Nüx|Gaia|Kronosz|Uranosz|Rhea|Héliosz|Szeléné|Éósz|Hüpnosz|Thanatosz|Nemeszisz|Tükhé|Irisz|Hébé|Prométheusz|Atlasz|Ókeanosz|Thetisz|Niké|Aiolosz|Aszklépiosz|Morpheusz","Hüperión|Themisz|Mnémoszüné|Téthüsz|Phoibé|Iapetosz|Erebosz|Khaosz|Tartarosz|Pontosz|Tritón|Próteusz|Néreusz|Harmonia|Eileithüia|Phobosz|Deimosz|Erisz|Ananké|Khronosz","Zephürosz|Boreász|Notosz|Eurosz|Hüménaiosz|Phémé|Kairosz|Mómosz|Oizüsz|Gérasz"]},
+{d:2,q:"Nevezz meg egy drágakövet vagy ásványt!",t:["Gyémánt|Rubin|Smaragd|Zafír|Kvarc|Ametiszt","Topáz|Opál|Gránát|Akvamarin|Jáde|Borostyán|Gyöngy|Türkiz|Hegyikristály|Achát|Ónix|Pirit/macskaarany|Malachit|Lápisz lazuli","Citrin|Turmalin|Peridot/olivin|Kalcedon|Jáspis|Holdkő|Obszidián|Rózsakvarc|Tanzanit|Alexandrit|Spinell|Cirkon|Kalcit|Gipsz|Talkum|Grafit|Hematit|Magnetit|Fluorit|Kősó/halit|Földpát|Csillám|Korund|Berill|Tigrisszem|Karneol|Labradorit","Lazurit|Rodokrozit|Rodonit|Azurit|Szodalit|Galenit|Szfalerit|Cinnabarit|Dolomit|Aragonit|Barit|Apatit|Kianit|Andaluzit|Sztaurolit|Epidot|Kunzit|Morganit|Heliodor|Aventurin|Krizokolla|Kalkopirit|Markazit|Bauxit","Painit|Benitoit|Grandidierit|Musgravit|Taaffeit|Jeremejevit|Poudretteit|Vörös berill"]},
+{d:2,q:"Nevezz meg egy sajtfajtát!",t:["Trappista|Mozzarella|Parmezán|Cheddar|Gouda|Edami","Feta|Camembert|Brie|Gorgonzola|Emmentáli|Mascarpone|Ricotta|Pannónia|Juhtúró|Füstölt sajt|Ömlesztett sajt|Halloumi|Rokfort/roquefort|Maasdam","Gruyère|Pecorino|Grana Padano|Manchego|Stilton|Raclette|Tilsiti|Pálpusztai|Óvári|Karaván|Göcseji|Kecskesajt|Burrata|Provolone|Taleggio|Comté|Leerdammer|Cottage cheese/cottage|Krémsajt/philadelphia|Labneh|Paneer","Reblochon|Époisses|Munster|Morbier|Tomme|Fontina|Asiago|Scamorza|Stracchino|Caciocavallo|Wensleydale|Red Leicester|Jarlsberg|Havarti|Appenzeller|Tête de moine|Limburger|Orda|Parenyica|Gomolya|Oscypek|Liptói túró","Casu marzu|Pule|Milbenkäse|Brunost|Stinking Bishop|Vieux Boulogne"]},
+{d:2,q:"Nevezz meg egy társasjátékot!",t:["Monopoly|Sakk|Ki nevet a végén|Activity|Catan/telepesek|Scrabble","Gazdálkodj okosan|Dixit|Dáma|Malom|Rizikó/risk|Cluedo|Jenga|Twister|Torpedó|Ticket to Ride|Carcassonne|Pictionary|Tabu|Bingó|Dominó|Go|Ostábla/backgammon","Fedőnevek/codenames|Azul|Pandemic|Dobble|Splendor|Kingdomino|7 Wonders|Bang|Munchkin|Halli Galli|Rummikub/römi|Blokus|Mastermind|Stratego|Reversi/othello|Trivial Pursuit|Mahjong|Kockapóker|Yahtzee","Terraforming Mars|Wingspan|Gloomhaven|Agricola|Puerto Rico|Dominion|Takenoko|Patchwork|Csótánypóker|Bohnanza|Exploding Kittens|Sushi Go|Love Letter|Coup|Avalon|Vérfarkas|Hanabi|The Mind|Cascadia|Everdell|Brass","Hnefatafl|Mancala/kalaha|Senet|Ur királyi játéka|Pachisi|Shogi|Xiangqi|Diplomacy|Tikal|Hive"]},
+{d:2,q:"Nevezz meg egy táncot!",t:["Keringő|Salsa|Tangó|Csárdás|Balett|Hip-hop","Rock and roll|Twist|Breaktánc|Szamba|Rumba|Cha-cha|Bachata|Flamenco|Polka|Disco|Swing|Néptánc|Verbunk|Kánkán|Sztepptánc/sztepp|Zumba|Hastánc","Foxtrott|Quickstep|Paso doble|Jive|Lambada|Kizomba|Lindy hop|Charleston|Menüett|Mazurka|Polonéz|Gavott|Legényes|Ugrós|Karikázó|Sirtaki|Hora|Kóló|Voguing|Krump|Shuffle|Jazztánc|Modern tánc|Kortárs tánc|Rúdtánc|Macarena","Bolero|Habanera|Fandango|Tarantella|Saltarello|Pavane|Galliard|Allemande|Sarabande|Gigue|Bourrée|Hopak|Kazacsok|Hajdútánc|Pontozó|Kanásztánc|Botoló|Üveges tánc|Seprűtánc|Csapásoló","Haka|Capoeira|Butoh|Kathak|Bharatanatyam|Hula|Limbo|Cueca|Forró|Kuduro|Morris tánc"]},
+{d:2,q:"Nevezz meg egy híres festőt!",t:["Leonardo da Vinci/leonardo|Picasso|Van Gogh|Michelangelo|Munkácsy Mihály|Monet","Rembrandt|Dalí|Raffaello|Botticelli|Rubens|Vermeer|Klimt|Munch|Frida Kahlo|Warhol|Csontváry Kosztka Tivadar/csontváry|Szinyei Merse Pál|Rippl-Rónai József|Renoir|Cézanne|Matisse|Manet|Degas|Gauguin","Caravaggio|Tiziano|El Greco|Goya|Velázquez|Dürer|Bosch|Bruegel|Turner|Constable|Kandinszkij|Mondrian|Magritte|Chagall|Miró|Pollock|Hopper|Schiele|Toulouse-Lautrec|Seurat|Pissarro|Delacroix|Courbet|Ingres|Watteau|Fragonard|Klee|Malevics|Basquiat|Hokusai|Lotz Károly|Madarász Viktor|Benczúr Gyula|Zichy Mihály|Mednyánszky László|Ferenczy Károly|Victor Vasarely/vasarely|Barcsay Jenő|Egry József|Derkovits Gyula|Aba-Novák Vilmos","Giotto|Masaccio|Fra Angelico|Mantegna|Giorgione|Tintoretto|Veronese|Holbein|Cranach|van Eyck|Memling|Frans Hals|Poussin|Canaletto|Tiepolo|Caspar David Friedrich|Millet|Corot|Sisley|Berthe Morisot|Mary Cassatt|Modigliani|Braque|Léger|Max Ernst|de Chirico|Rothko|de Kooning|Francis Bacon|Lucian Freud|Hockney|Gerhard Richter|Kokoschka|Kirchner|Gulácsy Lajos|Tornyai János|Koszta József|Czóbel Béla|Berény Róbert|Bernáth Aurél|Vaszary János|Ország Lili|Anna Margit","Kondor Béla|Tóth Menyhért|Nagy Balogh János|Vajda Lajos|Bálint Endre|Korniss Dezső|Martyn Ferenc|Uitz Béla|Bortnyik Sándor"]},
+{d:2,q:"Nevezz meg egy zeneszerzőt!",t:["Mozart|Beethoven|Bach|Liszt Ferenc|Bartók Béla|Kodály Zoltán","Chopin|Vivaldi|Csajkovszkij|Erkel Ferenc|Verdi|Wagner|Haydn|Schubert|Brahms|Johann Strauss|Händel|Puccini|Debussy|Dvořák|Rossini|Lehár Ferenc|Kálmán Imre","Mendelssohn|Schumann|Mahler|Bizet|Ravel|Grieg|Sibelius|Rahmanyinov|Prokofjev|Sosztakovics|Sztravinszkij|Muszorgszkij|Rimszkij-Korszakov|Saint-Saëns|Satie|Gershwin|Hans Zimmer|John Williams|Ennio Morricone|Carl Orff|Ligeti György|Kurtág György|Dohnányi Ernő|Weiner Leó|Goldmark Károly|Mosonyi Mihály|Monteverdi|Purcell|Telemann|Gluck|Berlioz|Bruckner|Elgar|Holst|Philip Glass|Arvo Pärt","Palestrina|Lully|Rameau|Couperin|Scarlatti|Corelli|Albinoni|Pergolesi|Boccherini|Salieri|Paganini|Donizetti|Bellini|Offenbach|Gounod|Massenet|Fauré|César Franck|Smetana|Janáček|Max Bruch|Szkrjabin|Hindemith|Schönberg|Alban Berg|Webern|Messiaen|Britten|Copland|Bernstein|John Cage|Steve Reich|Penderecki|Lutosławski|Hacsaturján|Farkas Ferenc|Szokolay Sándor|Eötvös Péter|Hubay Jenő|Huszka Jenő|Jacobi Viktor|Kacsóh Pongrác","Gesualdo|Hildegard von Bingen|Machaut|Josquin des Prez|Dufay|Ockeghem|Thomas Tallis|William Byrd|Dowland|Heinrich Schütz|Buxtehude|Biber|Zelenka|Hummel|Alkan|Charles Ives|Varèse|Xenakis|Nancarrow|Sorabji|Stockhausen|Morton Feldman|Gubajdulina|Ránki György|Lajtha László|Veress Sándor"]},
+{d:2,q:"Nevezz meg egy dinoszauruszt!",t:["Tyrannosaurus/t-rex|Triceratops|Velociraptor/raptor|Stegosaurus|Brachiosaurus|Diplodocus","Pteranodon|Spinosaurus|Ankylosaurus|Brontosaurus|Iguanodon|Allosaurus|Parasaurolophus|Pachycephalosaurus|Dilophosaurus|Archaeopteryx|Carnotaurus|Gallimimus|Compsognathus|Apatosaurus","Giganotosaurus|Argentinosaurus|Mosasaurus|Plesiosaurus|Ichthyosaurus|Deinonychus|Therizinosaurus|Oviraptor|Protoceratops|Baryonyx|Microraptor|Utahraptor|Edmontosaurus|Maiasaura|Corythosaurus|Styracosaurus|Kentrosaurus|Megalosaurus|Coelophysis|Herrerasaurus|Plateosaurus|Quetzalcoatlus|Dimetrodon|Ajkaceratops|Hungarosaurus","Albertosaurus|Gorgosaurus|Daspletosaurus|Tarbosaurus|Carcharodontosaurus|Mapusaurus|Ceratosaurus|Cryolophosaurus|Suchomimus|Irritator|Troodon|Struthiomimus|Ornithomimus|Mamenchisaurus|Camarasaurus|Amargasaurus|Nigersaurus|Euoplocephalus|Nodosaurus|Psittacosaurus|Pachyrhinosaurus|Chasmosaurus|Lambeosaurus|Shantungosaurus|Ouranosaurus|Muttaburrasaurus|Mochlodon|Magyarosaurus|Struthiosaurus|Zalmoxes|Telmatosaurus","Bajadasaurus|Kosmoceratops|Dracorex|Stygimoloch|Mononykus|Halszkaraptor|Borealopelta|Patagotitan|Dreadnoughtus|Epidexipteryx|Balaur|Pneumatoraptor|Bakonydraco"]},
+{d:2,q:"Nevezz meg egy afrikai országot!",t:["Egyiptom|Dél-afrikai Köztársaság/dél-afrika|Marokkó|Nigéria|Kenya","Etiópia|Algéria|Tunézia|Ghána|Szenegál|Madagaszkár|Tanzánia|Kamerun|Kongó|Líbia|Szudán|Szomália|Uganda|Elefántcsontpart|Zimbabwe|Angola|Mali|Namíbia","Botswana|Zambia|Mozambik|Ruanda|Burundi|Malawi|Niger|Csád|Mauritánia|Burkina Faso|Benin|Togo|Guinea|Sierra Leone|Libéria|Gabon|Dél-Szudán|Eritrea|Dzsibuti|Kongói Demokratikus Köztársaság","Egyenlítői-Guinea|Bissau-Guinea|Gambia|Közép-afrikai Köztársaság|Mauritius|Seychelle-szigetek","Lesotho|Eswatini/szváziföld|São Tomé és Príncipe|Comore-szigetek|Zöld-foki Köztársaság"]},
+{d:2,q:"Nevezz meg egy amerikai tagállamot!",t:["Kalifornia/california|Texas|Florida|New York|Alaszka/alaska|Hawaii","Nevada|Washington|Arizona|Illinois|Ohio|Michigan|Colorado|Georgia|Louisiana|Massachusetts|Pennsylvania|Utah|Oregon|Virginia|Tennessee|New Jersey","Észak-Karolina/north carolina|Dél-Karolina/south carolina|Alabama|Mississippi|Kentucky|Missouri|Minnesota|Wisconsin|Indiana|Iowa|Kansas|Nebraska|Oklahoma|Új-Mexikó/new mexico|Montana|Idaho|Wyoming|Arkansas|Maryland|Connecticut|Maine","Dél-Dakota/south dakota|Nyugat-Virginia/west virginia|Vermont|New Hampshire","Delaware|Rhode Island|Észak-Dakota/north dakota"]},
+{d:2,q:"Nevezz meg egy nyelvet!",t:["Angol|Német|Magyar|Francia|Spanyol|Orosz","Olasz|Kínai|Japán|Arab|Portugál|Lengyel|Román|Szlovák|Cseh|Horvát|Szerb|Görög|Török|Holland|Svéd|Finn|Latin|Ukrán|Koreai|Hindi","Norvég|Dán|Bolgár|Szlovén|Észt|Lett|Litván|Albán|Héber|Perzsa/fárszi|Urdu|Bengáli|Thai|Vietnámi|Indonéz|Maláj|Szuahéli|Eszperantó|Lovári/romani|Ír|Walesi|Izlandi|Katalán|Baszk|Jiddis|Ógörög|Szanszkrit|Tagalog|Mongol|Grúz|Örmény|Kazah","Ruszin|Szorb|Fríz|Feröeri|Breton|Korzikai|Galíciai|Okcitán|Rétoromán|Máltai|Luxemburgi|Számi/lapp|Hanti/osztják|Manysi/vogul|Mari|Udmurt|Komi|Mordvin|Csuvas|Tatár|Baskír|Jakut|Tamil|Telugu|Pandzsábi|Amhara|Joruba|Igbó|Zulu|Xhosza|Hausza|Pastu|Kurd|Azeri|Üzbég|Tadzsik|Tibeti|Burmai|Khmer|Maori|Kecsua|Guarani|Navahó|Inuit|Klingon","Lív|Vót|Izsór|Kun|Jász|Sumer|Etruszk|Akkád|Hettita|Tokhár|Gót"]},
+{d:1,q:"Nevezz meg egy tengert vagy óceánt!",t:["Földközi-tenger|Atlanti-óceán|Csendes-óceán|Adriai-tenger|Fekete-tenger|Indiai-óceán","Északi-tenger|Balti-tenger|Vörös-tenger|Holt-tenger|Karib-tenger|Jeges-tenger/északi-sarki-óceán|Égei-tenger|Kaszpi-tenger|Déli-óceán","Tirrén-tenger|Jón-tenger|Ligur-tenger|Márvány-tenger|Azovi-tenger|Arab-tenger|Japán-tenger|Dél-kínai-tenger|Kelet-kínai-tenger|Sárga-tenger|Bering-tenger|Ohotszki-tenger|Barents-tenger|Norvég-tenger|Sargasso-tenger|Tasman-tenger|Korall-tenger|Mexikói-öböl|Perzsa-öböl|Bengáli-öböl|Vizcayai-öböl|Hudson-öböl|Aral-tó","Fehér-tenger|Kara-tenger|Laptyev-tenger|Kelet-szibériai-tenger|Csukcs-tenger|Beaufort-tenger|Grönlandi-tenger|Ír-tenger|Kelta-tenger|Baleár-tenger|Alborán-tenger|Kréta-tenger|Levantei-tenger|Andamán-tenger|Jáva-tenger|Arafura-tenger|Weddell-tenger|Ross-tenger|Labrador-tenger|Fülöp-tenger","Bellingshausen-tenger|Amundsen-tenger|Celebesz-tenger|Szulu-tenger|Banda-tenger|Timor-tenger|Bismarck-tenger|Salamon-tenger|Lincoln-tenger|Wandel-tenger|Dávid-tenger|Kozmonauták-tengere"]},
+
+{d:3,q:"Nevezz meg egy magyar találmányt vagy felfedezést!",t:["Rubik-kocka/bűvös kocka|Golyóstoll|Gyufa/zajtalan gyufa","C-vitamin|Dinamó|Porlasztó/karburátor|Holográfia/hologram|Szódavíz|Transzformátor|Gömböc|BASIC programnyelv","Telefonközpont|Telefonhírmondó|Volfrámszálas izzó|Kriptonlámpa|Neumann-elv|Mikrobarázdás lemez/bakelitlemez|Prezi|Villamos mozdony|Helikopter|Kocsi|Bűvös kígyó","Telehor|Sakkozógép/török|Beszélőgép|Segner-kerék|Eötvös-inga|Fogyasztásmérő|Bánki-turbina|Microsoft Word","Petzval-objektív|Eozin|Radioaktív nyomjelzés|Stresszelmélet/stressz|Ford T-modell"]},
+{d:3,np:1,q:"Nevezz meg egy hegyet vagy hegységet Magyarországon!",t:["Kékes/kékestető|Mátra|Bükk|Mecsek","Pilis|Börzsöny|Zempléni-hegység|Badacsony|Gerecse|Vértes|Bakony|Visegrádi-hegység|Budai-hegység|Gellért-hegy|János-hegy|Cserhát|Kőszegi-hegység|Somló|Tokaji-hegy","Írott-kő|Istállós-kő|Galyatető|Csóványos|Dobogókő|Hármashatár-hegy|Szent György-hegy|Csobánc|Gulács|Keszthelyi-hegység|Soproni-hegység|Velencei-hegység|Karancs|Medves|Naszály|Zengő|Jakab-hegy|Tubes|Ság-hegy|Kab-hegy|Kőris-hegy|Nagy-Milic|Svábhegy|Sas-hegy|Rózsadomb|Széchenyi-hegy","Nagy-Kevély|Prédikálószék|Nagy-Hideg-hegy|Nagy-Szénás|Strázsa-hegy|Hegyes-tű|Szár-hegy|Csúcs-hegy|Tátika|Bálvány|Szilvási-kő","Bél-kő|Tar-kő|Kis-Szénás|Remete-hegy"]},
+{d:3,np:1,q:"Nevezz meg egy magyar borvidéket!",t:["Tokaji borvidék/tokaj|Egri borvidék/eger|Villányi borvidék/villány","Szekszárdi borvidék/szekszárd|Badacsonyi borvidék/badacsony|Soproni borvidék/sopron","Balatonfüred-Csopaki borvidék|Mátrai borvidék/mátra|Etyek-Budai borvidék/etyek|Kunsági borvidék/kunság|Balaton-felvidéki borvidék|Pannonhalmi borvidék/pannonhalma|Móri borvidék/mór|Somlói borvidék/somló","Bükki borvidék/bükk|Pécsi borvidék/pécs|Neszmélyi borvidék/neszmély|Balatonboglári borvidék/balatonboglár|Hajós-Bajai borvidék/hajós","Tolnai borvidék/tolna|Zalai borvidék/zala|Csongrádi borvidék/csongrád"]},
+{d:3,q:"Nevezz meg egy római császárt!",t:["Augustus|Julius Caesar/caesar|Nero|Caligula","Marcus Aurelius|Hadrianus|Traianus|Nagy Konstantin/constantinus|Commodus|Tiberius|Claudius|Diocletianus","Vespasianus|Titus|Domitianus|Caracalla|Septimius Severus|Antoninus Pius|Iulianus Apostata|Theodosius|Valentinianus|Valens|Nerva|Galba|Otho|Vitellius|Probus","Elagabalus|Severus Alexander|Maximinus Thrax|Gordianus|Philippus Arabs|Decius|Gallienus|Aurelianus|Valerianus|Maxentius|Licinius|Gratianus|Honorius|Arcadius|Romulus Augustulus|Pertinax|Didius Iulianus|Macrinus|Geta|Lucius Verus|Carus|Galerius|Maximianus","Pupienus|Balbinus|Aemilianus|Florianus|Quintillus|Hostilianus|Trebonianus Gallus|Numerianus|Carinus|Jovianus|Petronius Maximus|Avitus|Maiorianus|Anthemius|Olybrius|Glycerius|Julius Nepos"]},
+{d:3,q:"Nevezz meg egy csillagképet!",t:["Nagy Medve/göncölszekér|Orion|Kis Medve","Kassziopeia|Oroszlán|Skorpió|Ikrek|Bika|Kos|Hattyú|Lant|Sas|Pegazus|Androméda|Nyilas|Halak|Vízöntő|Bak|Szűz|Mérleg|Rák|Dél Keresztje","Perszeusz|Herkules|Sárkány|Ökörhajcsár|Északi Korona|Kígyó|Kígyótartó|Delfin|Nagy Kutya|Kis Kutya|Szekeres|Kefeusz|Nyúl|Holló|Serleg|Hidra|Cet|Eridanus|Galamb|Farkas|Kentaur","Hiúz|Zsiráf|Kis Oroszlán|Vadászebek|Bereniké Haja|Pajzs|Nyíl|Csikó|Rókácska|Gyík|Háromszög|Szobrász|Festő|Óra|Oltár|Déli Korona|Daru|Főnix|Tukán|Páva|Indián|Teleszkóp|Paradicsommadár|Kaméleon|Repülőhal|Aranyhal|Iránytű|Szextáns|Körző|Déli Háromszög|Hajógerinc|Vitorla|Hajófar|Kis Vízikígyó|Déli Hal","Légszivattyú|Asztalhegy|Oktáns|Mikroszkóp|Véső|Kemence|Háló|Szögmérő"]},
+{d:3,q:"Nevezz meg egy programozási nyelvet!",t:["Python|Java|JavaScript|C++|C","C#|PHP|SQL|Ruby|Swift|Kotlin|Go/golang|Rust|TypeScript|Pascal|Visual Basic/basic|Scratch|R|MATLAB","Perl|Lua|Haskell|Scala|Dart|Assembly/assembler|Fortran|COBOL|Lisp|Prolog|Delphi|Objective-C|Bash|PowerShell|Julia|Elixir|Erlang|Clojure|F#|Groovy|VBA|Logo|Ada|Solidity","OCaml|Smalltalk|Scheme|Racket|Zig|Nim|Crystal|Elm|PureScript|Idris|Agda|Coq|APL|Forth|Simula|ALGOL|Tcl|Awk|Verilog|VHDL|ABAP|Apex|Raku|Vala","Brainfuck|Malbolge|Whitespace|LOLCODE|Befunge|Piet|INTERCAL|Shakespeare|Chef|Ook"]},
+{d:3,q:"Nevezz meg egy filozófust!",t:["Szókratész|Platón|Arisztotelész|Nietzsche|Kant|Descartes","Marx|Hegel|Konfuciusz|Sartre|Rousseau|Locke|Hobbes|Spinoza|Machiavelli|Kierkegaard|Schopenhauer|Wittgenstein|Hume|Voltaire|Püthagorasz|Epikurosz|Seneca|Marcus Aurelius|Lao-ce","Hérakleitosz|Parmenidész|Démokritosz|Diogenész|Zénón|Thalész|Plótinosz|Szent Ágoston|Aquinói Szent Tamás|Ockham|Francis Bacon|Leibniz|Berkeley|Pascal|Montaigne|John Stuart Mill|Bentham|Heidegger|Husserl|Camus|Simone de Beauvoir|Foucault|Derrida|Popper|Russell|Hannah Arendt|Rawls|Habermas|Lukács György|Buddha|Avicenna|Averroës","Anaximandrosz|Anaximenész|Empedoklész|Anaxagorasz|Prótagorasz|Gorgiász|Antiszthenész|Pürrhón|Epiktétosz|Boethius|Anzelm|Abélard|Duns Scotus|Rotterdami Erasmus|Grotius|Malebranche|Vico|Herder|Fichte|Schelling|Comte|Feuerbach|Engels|Dewey|William James|Peirce|Bergson|Frege|Carnap|Quine|Kuhn|Lakatos Imre|Polányi Mihály|Hamvas Béla|Adorno|Horkheimer|Walter Benjamin|Merleau-Ponty|Levinas|Deleuze|Baudrillard|Žižek|Peter Singer|Nozick|Chomsky|Dennett|Searle","Hüpatia|Csuang-ce|Mencius|Nágárdzsuna|Al-Farabi|Maimonidész|Eriugena|Giordano Bruno|Campanella|Jakob Böhme|Swedenborg|Stirner|Weininger|Feyerabend|Kripke|Parfit|Brentano"]},
+{d:3,np:1,q:"Nevezz meg egy budapesti metróállomást!",t:["Deák Ferenc tér/deák tér|Astoria|Keleti pályaudvar|Nyugati pályaudvar|Blaha Lujza tér|Örs vezér tere","Széll Kálmán tér/moszkva tér|Kálvin tér|Oktogon|Hősök tere|Batthyány tér|Kossuth Lajos tér|Ferenciek tere|Déli pályaudvar|Kőbánya-Kispest|Újpest-központ|Opera|Corvin-negyed|Móricz Zsigmond körtér|Fővám tér|Széchenyi fürdő|Népliget|Lehel tér","Vörösmarty tér|Bajcsy-Zsilinszky út|Kodály körönd|Mexikói út|Puskás Ferenc Stadion|Pillangó utca|Nagyvárad tér|Klinikák|Arany János utca|Dózsa György út|Újpest-városkapu|Határ út|Kelenföld vasútállomás|Szent Gellért tér|Újbuda-központ|Rákóczi tér|II. János Pál pápa tér/köztársaság tér","Vörösmarty utca|Bajza utca|Gyöngyösi utca|Forgách utca|Göncz Árpád városközpont|Ecseri út","Pöttyös utca|Bikás park"]},
+{d:3,np:1,q:"Nevezz meg egy magyar származású Nobel-díjast!",t:["Szent-Györgyi Albert","Karikó Katalin|Kertész Imre|Krausz Ferenc|Gábor Dénes|Krasznahorkai László","Békésy György|Lénárd Fülöp|Hevesy György|Wigner Jenő|Oláh György|Harsányi János","Zsigmondy Richárd|Bárány Róbert|Polányi János","Avram Hershko"]}
+];
+
+// ===== Normalizálás, egyezés =====
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[łŁ]/g,"l").trim().replace(/^(az?|egy)\s+/,"").replace(/[^a-z0-9#+&]/g,"");
+const words=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/[^a-z0-9#+]+/).filter(Boolean);
+const STOP=new Set("utca hegy hegyseg sziget szigetek patak kozpont palyaudvar korond korter telep lakotelep negyed nagy kis del eszaki deli vasuti osszekoto borvidek ter tere fejedelem kiraly szent tenger ocean obol mezo magyar angol francia nemet kozt koztarsasag tolto toltott rantott paprikas fekete feher sarga zold kek voros".split(" "));
+const IDX=Q.map(q=>{
+  const map=new Map(),wmap=new Map(),list=[];
+  q.t.forEach((s,ti)=>s.split("|").forEach(item=>{
+    const alts=item.split("/").map(x=>x.trim()).filter(Boolean);
+    if(!alts.length)return;
+    const k0=norm(alts[0]);if(!k0||map.has(k0))return;
+    const e={name:alts[0],ti};list.push(e);
+    alts.forEach(a=>{
+      const k=norm(a);if(k&&!map.has(k))map.set(k,e);
+      const ws=words(a);
+      if(ws.length>1)ws.forEach(w=>{if(w.length>=4&&!STOP.has(w)){const arr=wmap.get(w)||[];if(!arr.includes(e))arr.push(e);wmap.set(w,arr)}});
+    });
+  }));
+  return {map,wmap,list};
+});
+const lev=(a,b,max)=>{
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<m)m=c[j]}if(m>max)return max+1;p=c}
+  return p[b.length];
+};
+// eredmény: {e, how:'exact'|'typo'|'part'} vagy {amb:[e,...]} vagy null
+function match(qi,input){
+  const k=norm(input);if(!k)return null;
+  const {map,wmap}=IDX[qi];
+  if(map.has(k))return {e:map.get(k),how:"exact"};
+  const tol=k.length>=9?2:1;
+  if(k.length>=5){let best=null,bd=tol+1;for(const [key,e] of map){if(key.length<4)continue;const d=lev(k,key,tol);if(d<bd){bd=d;best=e}}if(best)return {e:best,how:"typo"}}
+  // szórészlet: egy szó egy többszavas válaszból
+  const iw=words(input).filter(w=>w.length>=4&&!STOP.has(w));
+  let cands=null;
+  for(const w of iw){
+    let hit=wmap.get(w);
+    if(!hit&&w.length>=5){for(const [key,arr] of wmap){if(lev(w,key,w.length>=9?2:1)<=(w.length>=9?2:1)){hit=(hit||[]).concat(arr)}}}
+    if(hit){const set=[...new Set(hit)];cands=cands?cands.filter(x=>set.includes(x)):set}
+  }
+  if(cands&&cands.length===1)return {e:cands[0],how:"part"};
+  if(cands&&cands.length>1)return {amb:cands};
+  // eleje: legalább 4 betű
+  if(k.length>=4){
+    const hits=[...new Set([...map].filter(([key])=>key.startsWith(k)).map(([,e])=>e))];
+    if(hits.length===1)return {e:hits[0],how:"part"};
+    if(hits.length>1&&hits.length<=6)return {amb:hits};
+  }
+  return null;
+}
+
+// ===== Pixel sprite-ok =====
+function sprite(rows,pal,s){
+  const c=document.createElement("canvas");c.width=rows[0].length*s;c.height=rows.length*s;
+  const x=c.getContext("2d");
+  rows.forEach((r,y)=>[...r].forEach((ch,i)=>{if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(i*s,y*s,s,s)}}));
+  return c.toDataURL();
+}
+const KRILL=sprite([
+"...........ww...",
+"..........w..w..",
+"..ppppppppp...w.",
+".pPPPPPPPPpp....",
+"pPPPPPPPPPPkp...",
+"pPPpPPpPPPPPp...",
+".pPPPPPPPPPpp...",
+"p.ppppppppp.....",
+"...l.l.l.l......",
+"..l.l.l.l......."],{p:"#c93a5a",P:"#ff6f8f",k:"#0b0f1c",w:"#ffb3c2",l:"#ff9ab0"},6);
+const PUFF=sprite([
+"....s..s....",
+"..yyyyyyyy..",
+".yYYYYYYYYy.",
+"syYYYYYkYYys",
+".yYYYYYYYYyt",
+"syYYYYYYYYys",
+".ywwwwwwwwy.",
+"..yyyyyyyy..",
+"....s..s...."],{s:"#c98a00",y:"#e5a800",Y:"#ffd84a",w:"#fff2b3",k:"#0b0f1c",t:"#e5a800"},6);
+document.querySelectorAll("img.krill").forEach(i=>i.src=KRILL);
+document.querySelectorAll("img.puff").forEach(i=>i.src=PUFF);
+
+// ===== Hang =====
+let AC=null,soundOn=true;
+try{soundOn=localStorage.getItem("krillio:sound")!=="0"}catch(e){}
+const setSoundBtn=()=>{const b=$("navSound");b.textContent="Hang: "+(soundOn?"be":"ki");b.setAttribute("aria-pressed",soundOn)};
+function tone(seq){
+  if(!soundOn)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;
+    seq.forEach(([f,d,type="square",v=.08])=>{if(f){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}t+=d*.9});
+  }catch(e){}
+}
+const SFX={
+  t0:()=>tone([[440,.08]]),
+  t1:()=>tone([[523,.08],[659,.1]]),
+  t2:()=>tone([[523,.08],[659,.08],[784,.14]]),
+  t3:()=>tone([[392,.08],[523,.08],[659,.08],[784,.08],[1046,.22],[131,.3,"triangle",.15]]),
+  t4:()=>tone([[523,.09],[659,.09],[784,.09],[1046,.09],[784,.09],[1046,.09],[1318,.09],[1568,.4],[1046,.12],[1318,.12],[1568,.12],[2093,.6],[65,.8,"triangle",.2]]),
+  no:()=>tone([[180,.12,"sawtooth",.06],[140,.18,"sawtooth",.06]]),
+  pop:()=>tone([[90,.06,"sawtooth",.15],[60,.3,"square",.12]]),
+  tick:()=>tone([[1200,.03,"square",.03]])
+};
+
+// ===== Effektek =====
+const fxEl=document.getElementById("fx");
+function burst(n,colors,spread,size=12){
+  const cx=innerWidth/2,cy=innerHeight*.42;
+  for(let i=0;i<n;i++){
+    const p=document.createElement("i");p.className="part";
+    p.style.cssText=`left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;background:${colors[i%colors.length]};transition:transform ${.7+Math.random()*.8}s steps(10),opacity 1.4s steps(6)`;
+    fxEl.appendChild(p);
+    const a=Math.random()*Math.PI*2,r=spread*(.4+Math.random()*.6);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.transform=`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+60}px)`;p.style.opacity="0"}));
+    setTimeout(()=>p.remove(),1700);
+  }
+}
+function fx(ti,who){
+  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(ti<=1){
+    (ti?SFX.t1:SFX.t0)();
+    const s=document.createElement("div");s.className="small";s.textContent=`${who?who+" · ":""}+${PTS[ti]*10} m`;fxEl.appendChild(s);setTimeout(()=>s.remove(),1000);
+    return;
+  }
+  if(ti===2){SFX.t2();if(!reduce)burst(24,["#ffd23f","#fff2b3"],200,10);banner("RITKA!",who,"#ffd23f",900,false);return}
+  if(ti===3){SFX.t3();if(!reduce){burst(50,["#ff9a3c","#ffd23f","#ff5c8a"],360,12);quake()}banner("MÉLYVÍZI!",who,"#ff9a3c",1400,false);return}
+  SFX.t4();
+  if(!reduce){const f=document.createElement("div");f.className="flash";fxEl.appendChild(f);setTimeout(()=>f.remove(),700);quake();burst(120,["#ff5c8a","#ffd23f","#3ee6c4","#9b7bff","#fff"],Math.max(innerWidth,innerHeight)*.6,14);setTimeout(()=>burst(80,["#ff5c8a","#ffd23f","#3ee6c4"],500,10),500)}
+  banner("EGY A KRILLIÓBÓL!",who,null,2600,true);
+}
+function banner(text,who,color,ms,big){
+  const b=document.createElement("div");b.className="banner";
+  b.innerHTML=(big?`<img class="pix" src="${KRILL}" alt="">`:"")+`<h4 class="${big?"rainbow":""}" style="${color?"color:"+color:""}">${esc(text)}</h4>`+(who?`<p>${esc(who)}</p>`:"");
+  fxEl.appendChild(b);setTimeout(()=>b.remove(),ms);
+}
+function quake(){document.body.classList.remove("quake");void document.body.offsetWidth;document.body.classList.add("quake")}
+
+// ===== Segédek =====
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const fmt=n=>n.toLocaleString("hu-HU");
+const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Budapest"}).format(new Date());
+const dayNo=d=>{const [y,m,dd]=d.split("-").map(Number);return Math.round((Date.UTC(y,m-1,dd)-Date.UTC(2026,11,1))/864e5)+1};
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h};
+const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pickRun(r){
+  const by=d=>shuffle(Q.map((q,i)=>i).filter(i=>Q[i].d===d),r);
+  return [...by(1).slice(0,2),...by(2).slice(0,2),...by(3).slice(0,1)];
+}
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SCREENS=["home","solo","end","lb","party"];
+function show(id){SCREENS.forEach(s=>$(s).classList.toggle("hide",s!==id));scrollTo(0,0)}
+const setDepth=(d,max)=>document.body.style.setProperty("--d",Math.min(1,d/max).toFixed(3));
+const tierHTML=TN.map((n,i)=>`<div class="tier px"><i style="background:${TC[i]}"></i><b>${PTS[i]*10} m</b><span>${n}</span></div>`).join("");
+$("tierCards").innerHTML=tierHTML;$("tierCards2").innerHTML=tierHTML;
+{const sc=$("scene");for(let i=0;i<12;i++){const b=document.createElement("i");b.className="bub";b.style.cssText=`left:${Math.random()*95}%;animation-duration:${4+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;sc.appendChild(b)}}
+{const g=$("gauge");[0,1000,2000,3000,4000].forEach(m=>{const e=document.createElement("span");e.style.top=(m/5000*86+3)+"%";e.textContent=m?m/1000+"k":"0";g.appendChild(e)})}
+
+// ===== Egyjátékos =====
+let S=null,sTimer=null;
+const rank=(d,max)=>{const r=d/max;return r>=.97?"Egy a krillióból":r>=.8?"Árokbúvár":r>=.6?"Mélytengeri kutató":r>=.4?"Búvár":r>=.2?"Sznorkelező":"Felszíni csobbanó"};
+
+function renderHome(){
+  setDepth(0,1);
+  const d=today(),done=LS.get("krillio:daily",{})[d];
+  $("mDailyT").textContent=done?`Mai merülés kész: ${fmt(done.depth)} m`:`Napi merülés #${dayNo(d)}`;
+  show("home");
+}
+function startSolo(mode){
+  const d=today();
+  if(mode==="daily"){
+    const done=LS.get("krillio:daily",{})[d];
+    if(done){S={mode,date:d,qs:done.qs,res:done.res,saved:done.saved};renderEnd();return}
+    S={mode,date:d,qs:pickRun(rng(hash("krillio-"+d))),idx:0,res:[]};
+  }else if(mode==="quick"){
+    S={mode,qs:pickRun(Math.random),idx:0,res:[]};
+  }else{
+    S={mode,qs:shuffle(Q.map((_,i)=>i)),idx:0,res:[],lives:LIVES};
+  }
+  show("solo");askSolo();
+}
+function soloDepth(){return S.res.reduce((s,r)=>s+(r.ti>=0?PTS[r.ti]*10:0),0)}
+function askSolo(){
+  if(S.mode==="endless"&&S.idx>=S.qs.length){S.qs=S.qs.concat(shuffle(Q.map((_,i)=>i)))}
+  const qi=S.qs[S.idx],q=Q[qi];
+  S.locked=false;S.tries=0;
+  $("sMeta").innerHTML=`<span style="background:${DC[q.d]};color:#0b0b14">${DN[q.d]}</span><span>${S.mode==="endless"?`${S.idx+1}. kérdés`:`${S.idx+1} / ${RUN}`}</span><span>${S.mode==="daily"?"Napi #"+dayNo(S.date):S.mode==="quick"?"Gyors merülés":"Végtelen mód"}</span>`;
+  $("sQ").textContent=q.q;
+  $("sFb").innerHTML="";$("sMsg").textContent="";
+  $("sIn").value="";$("sIn").disabled=false;
+  document.querySelectorAll("#sForm button").forEach(b=>b.disabled=false);
+  renderSoloTop();
+  $("sIn").focus();
+  S.dl=Date.now()+SEC*1000;
+  clearInterval(sTimer);sTimer=setInterval(tickSolo,100);tickSolo();
+}
+function tickSolo(){
+  const left=Math.max(0,S.dl-Date.now()),s=Math.ceil(left/1000);
+  if($("sT").textContent!=String(s)){ $("sT").textContent=s; if(s<=5&&s>0)SFX.tick(); }
+  const bar=$("sBar");bar.style.width=(left/(SEC*10))+"%";bar.style.background=s<=5?"#ff5c8a":s<=10?"#ffd23f":"#3ee6c4";
+  if(left<=0)finishSolo(null,"Lejárt az idő!");
+}
+function renderSoloTop(){
+  const max=S.mode==="endless"?Math.max(5000,soloDepth()+1000):RUN*1000;
+  if(S.mode==="endless"){
+    $("sDots").innerHTML="";$("sLives").classList.remove("hide");
+    $("sLives").innerHTML="Oxigén:"+Array.from({length:LIVES},(_,i)=>`<b class="${i<S.lives?"":"off"}"></b>`).join("");
+  }else{
+    $("sLives").classList.add("hide");
+    $("sDots").innerHTML=Array.from({length:RUN},(_,i)=>{const r=S.res[i];const c=r?(r.ti>=0?TC[r.ti]:"#2a3a52"):(i===S.idx?"#ffffff88":"");return `<i style="${c?"background:"+c:""}"></i>`}).join("");
+  }
+  const d=soloDepth();
+  $("sDepth").textContent=fmt(d)+" m";
+  $("gKrill").style.top=`calc(${(Math.min(1,d/max)*84).toFixed(1)}% + 8px)`;
+  setDepth(d,max);
+}
+function nopeSolo(text){
+  const f=$("sForm");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");
+  $("sMsg").textContent=text;SFX.no();$("sIn").select();
+}
+$("sForm").addEventListener("submit",e=>{
+  e.preventDefault();if(!S||S.locked)return;
+  const v=$("sIn").value.trim();if(!norm(v))return;
+  const m=match(S.qs[S.idx],v);
+  if(!m)return nopeSolo(`„${v}” nincs a listánkon. Próbáld újra!`);
+  if(m.amb)return nopeSolo(`Melyikre gondolsz? ${m.amb.slice(0,4).map(x=>x.name).join(", ")}${m.amb.length>4?"…":""}`);
+  finishSolo(m);
+});
+$("sPass").addEventListener("click",()=>S&&finishSolo(null,"Passz"));
+function finishSolo(m,why){
+  if(S.locked)return;S.locked=true;clearInterval(sTimer);
+  const qi=S.qs[S.idx];
+  S.res.push(m?{qi,ti:m.e.ti,name:m.e.name}:{qi,ti:-1,name:null});
+  if(!m&&S.mode==="endless")S.lives--;
+  $("sIn").disabled=true;document.querySelectorAll("#sForm button").forEach(b=>b.disabled=true);
+  $("sMsg").textContent="";
+  renderSoloTop();
+  const L=IDX[qi].list;
+  const deep=shuffle(L.filter(x=>x.ti>=3&&(!m||x.name!==m.e.name))).slice(0,3);
+  let h;
+  if(m){
+    h=`<div class="res"><span class="chip" style="background:${TC[m.e.ti]}">${TN[m.e.ti]}</span><span class="pts">+${PTS[m.e.ti]*10} m</span><span class="ans">${esc(m.e.name)}</span></div>`;
+    if(m.how!=="exact")h+=`<div class="others">Úgy értetted: <b>${esc(m.e.name)}</b></div>`;
+    fx(m.e.ti);
+  }else{
+    SFX.pop();
+    h=`<div class="res"><span class="chip" style="background:#2a3a52;color:var(--ink)">${esc(why)}</span><span class="pts">+0 m</span>${S.mode==="endless"?`<span class="mute">−1 oxigén</span>`:""}</div>`;
+    h+=`<div class="others">Gyakori válaszok: <b>${L.filter(x=>x.ti===0).slice(0,3).map(x=>esc(x.name)).join(", ")}</b></div>`;
+  }
+  if(deep.length)h+=`<div class="others">Mélyebbre vitt volna: <b>${deep.map(x=>esc(x.name)).join(", ")}</b></div>`;
+  const last=S.mode==="endless"?S.lives<=0:S.idx===RUN-1;
+  h+=`<button class="next pink" id="sNext">${last?"Eredmény":"Következő"}</button>`;
+  $("sFb").innerHTML=h;
+  $("sNext").addEventListener("click",nextSolo);
+  setTimeout(()=>$("sNext")&&$("sNext").focus(),50);
+}
+function nextSolo(){
+  S.idx++;
+  const over=S.mode==="endless"?S.lives<=0:S.idx>=RUN;
+  if(!over){askSolo();return}
+  if(S.mode==="daily"){const all=LS.get("krillio:daily",{});all[S.date]={qs:S.qs,res:S.res,depth:soloDepth(),saved:false};LS.set("krillio:daily",all)}
+  renderEnd();
+}
+function renderEnd(){
+  const d=soloDepth(),max=S.mode==="endless"?Math.max(d,1):RUN*1000;
+  setDepth(d,S.mode==="endless"?Math.max(5000,d):max);
+  $("eLbl").textContent=S.mode==="daily"?`Napi merülés #${dayNo(S.date)}`:S.mode==="quick"?"Gyors merülés":`Végtelen mód · ${S.res.filter(r=>r.ti>=0).length} jó válasz`;
+  $("eDepth").textContent=fmt(d)+" m";
+  $("eRank").textContent=S.mode==="endless"?(d>=10000?"Legenda a mélyben":rank(Math.min(d,5000),5000)):rank(d,max);
+  $("eRows").innerHTML=S.res.map((r,i)=>{
+    const c=r.ti>=0?TC[r.ti]:"#2a3a52";
+    return `<div class="row px"><div class="q">${i+1}. ${esc(Q[r.qi].q)}</div><div class="p"><b>${r.ti>=0?PTS[r.ti]*10:0} m</b><span class="chip" style="background:${c};font-size:13px;${r.ti<0?"color:var(--ink)":""}">${r.ti>=0?TN[r.ti]:"Nincs"}</span></div><div class="a">${r.name?esc(r.name):"–"}</div></div>`;
+  }).join("");
+  $("eSave").classList.toggle("hide",!!S.saved);
+  $("eMsg").textContent="";
+  $("eName").value=LS.get("krillio:name","");
+  $("shareBox").classList.add("hide");$("eShare").textContent="Eredmény másolása";
+  show("end");
+}
+const boardOf=()=>S.mode==="daily"?"daily-"+S.date:S.mode==="endless"?"endless":"classic";
+$("eForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=$("eName").value.trim().slice(0,18);
+  if(!name){$("eMsg").textContent="Írj be egy nevet!";return}
+  LS.set("krillio:name",name);
+  const entry={name,score:soloDepth(),date:today()};
+  $("eMsg").textContent="Mentés…";
+  const boards=[boardOf()];if(S.mode==="daily")boards.push("classic");
+  try{for(const b of boards)await LB.add(b,entry)}catch(err){$("eMsg").textContent="Az online mentés nem sikerült, ezen az eszközön elmentettük.";}
+  S.saved=true;
+  if(S.mode==="daily"){const all=LS.get("krillio:daily",{});if(all[S.date]){all[S.date].saved=true;LS.set("krillio:daily",all)}}
+  LB.me={name,score:entry.score};
+  openLb(S.mode==="daily"?"daily":S.mode==="endless"?"endless":"classic");
+});
+$("eShare").addEventListener("click",async()=>{
+  const d=soloDepth();
+  const head=S.mode==="daily"?`Krillió #${dayNo(S.date)}`:S.mode==="endless"?"Krillió végtelen":"Krillió";
+  const t=`${head} · ${fmt(d)} m\n${S.res.map(r=>r.ti>=0?EM[r.ti]:"⬛").join("")}`;
+  const box=$("shareBox");box.value=t;
+  try{await navigator.clipboard.writeText(t);$("eShare").textContent="Kimásolva!"}catch(err){box.classList.remove("hide");box.select();$("eShare").textContent="Jelöld ki és másold"}
+});
+$("eAgain").addEventListener("click",()=>startSolo(S.mode==="daily"?"quick":S.mode));
+$("eLb").addEventListener("click",()=>openLb(S.mode==="daily"?"daily":S.mode==="endless"?"endless":"classic"));
+
+// ===== Ranglista =====
+const LB={
+  me:null,
+  online:()=>!!CFG.LEADERBOARD_URL,
+  async load(board){
+    if(this.online()){
+      const r=await fetch(`${CFG.LEADERBOARD_URL.replace(/\/$/,"")}/scores/${board}.json`);
+      const j=await r.json();
+      return Object.values(j||{}).filter(x=>x&&typeof x.name==="string"&&typeof x.score==="number");
+    }
+    return LS.get("krillio:lb:"+board,[]);
+  },
+  async add(board,entry){
+    const local=LS.get("krillio:lb:"+board,[]);local.push(entry);local.sort((a,b)=>b.score-a.score);LS.set("krillio:lb:"+board,local.slice(0,50));
+    if(this.online()){
+      const r=await fetch(`${CFG.LEADERBOARD_URL.replace(/\/$/,"")}/scores/${board}.json`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(entry)});
+      if(!r.ok)throw new Error("save");
+    }
+  }
+};
+const TABS=[["daily","Mai napi"],["classic","5 kérdéses"],["endless","Végtelen"]];
+let lbTab="daily";
+async function openLb(tab){
+  lbTab=tab||lbTab;
+  $("lbTabs").innerHTML=TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${k===lbTab}">${l}</button>`).join("");
+  $("lbList").innerHTML=`<div class="lrow"><span></span><span class="mute">Betöltés…</span><span></span></div>`;
+  $("lbNote").textContent=LB.online()?"Online ranglista – mindenki látja.":"A ranglista ezen az eszközön tárolódik. A közös online ranglistához lásd az útmutatót.";
+  show("lb");
+  const board=lbTab==="daily"?"daily-"+today():lbTab;
+  let list=[];
+  try{list=await LB.load(board)}catch(e){list=LS.get("krillio:lb:"+board,[]);$("lbNote").textContent="Az online ranglista most nem érhető el, a helyi eredményeket látod."}
+  list.sort((a,b)=>b.score-a.score);list=list.slice(0,25);
+  if(!list.length){$("lbList").innerHTML=`<div class="lrow"><span></span><span class="mute">Még senki nincs itt. Légy te az első!</span><span></span></div>`;return}
+  let meMarked=false;
+  $("lbList").innerHTML=list.map((x,i)=>{
+    const me=!meMarked&&LB.me&&x.name===LB.me.name&&x.score===LB.me.score;if(me)meMarked=true;
+    return `<div class="lrow${me?" me":""}"><span class="n">${i+1}.</span><span>${esc(x.name)}<small>${esc(x.date||"")}</small></span><span class="s">${fmt(x.score)} m</span></div>`;
+  }).join("");
+}
+$("lbTabs").addEventListener("click",e=>{const t=e.target.closest("button[data-t]");if(t)openLb(t.dataset.t)});
+
+// ===== Többjátékos =====
+const TURN=30000,MAXP=10;
+const PCOL=["#ff5c8a","#ffd23f","#3ee6c4","#9b7bff","#ff9a3c","#7fd1ff","#b6f36a","#ff8fd8","#f6f1dc","#5cff9d"];
+const P={mode:null,peer:null,conns:new Map(),conn:null,me:null,st:null,timer:null,seen:0,local:[]};
+const partyView=v=>["pMenu","pLobby","pPlay","pOver"].forEach(s=>$(s).classList.toggle("hide",s!==v));
+function openParty(){
+  show("party");
+  if(!P.mode){partyView("pMenu");renderLocalList();const n=LS.get("krillio:name","");$("pNameHost").value=n;$("pNameJoin").value=n}
+}
+function loadPeer(){
+  if(window.Peer)return Promise.resolve();
+  const add=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  return add("https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js").catch(()=>add("https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"));
+}
+const menuMsg=t=>$("pMenuMsg").textContent=t;
+const newState=code=>({code,phase:"lobby",players:[],qi:-1,used:[],turn:0,dl:0,last:null,seq:0,winner:null});
+
+// helyi mód
+function renderLocalList(){
+  $("pLocalList").innerHTML=P.local.map((n,i)=>`<span style="background:${PCOL[i%10]};color:#0b0b14">${esc(n)}<button data-i="${i}" aria-label="${esc(n)} törlése">✕</button></span>`).join("");
+}
+$("pAddLocal").addEventListener("click",()=>{
+  const n=$("pLocalName").value.trim().slice(0,14);if(!n)return;
+  if(P.local.length>=MAXP)return menuMsg("Legfeljebb 10 játékos lehet.");
+  P.local.push(n);$("pLocalName").value="";renderLocalList();$("pLocalName").focus();
+});
+$("pLocalName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("pAddLocal").click()}});
+$("pLocalList").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){P.local.splice(+b.dataset.i,1);renderLocalList()}});
+$("pLocalStart").addEventListener("click",()=>{
+  if(P.local.length<2)return menuMsg("Legalább 2 játékos kell.");
+  P.mode="local";P.st=newState(null);
+  P.st.players=P.local.map((n,i)=>({id:"L"+i,name:n,alive:true,score:0,c:PCOL[i%10]}));
+  hostStart();
+});
+
+// online: szoba nyitása
+$("pHost").addEventListener("click",async()=>{
+  const name=$("pNameHost").value.trim().slice(0,14);if(!name)return menuMsg("Írd be a neved!");
+  LS.set("krillio:name",name);
+  menuMsg("Kapcsolódás…");
+  try{await loadPeer()}catch(e){return menuMsg("Az online szoba ebben a környezetben nem érhető el. Használd az egy eszközös módot, vagy nyisd meg a játékot a saját weboldalán.")}
+  const code=Array.from({length:4},()=>"ABCDEFGHJKLMNPRSTUVZ"[Math.floor(Math.random()*20)]).join("");
+  let peer;
+  try{peer=new Peer("krillio-hu-"+code)}catch(e){return menuMsg("Az online kapcsolat nem indult el.")}
+  P.peer=peer;
+  const to=setTimeout(()=>menuMsg("Nem sikerült szobát nyitni. Próbáld újra."),12000);
+  peer.on("open",()=>{
+    clearTimeout(to);
+    P.mode="host";P.me="host";P.st=newState(code);
+    P.st.players=[{id:"host",name,alive:true,score:0,c:PCOL[0]}];
+    menuMsg("");renderLobby();partyView("pLobby");
+  });
+  peer.on("error",e=>{clearTimeout(to);menuMsg(e.type==="unavailable-id"?"Ütközés a kóddal, próbáld újra.":"Kapcsolati hiba: "+(e.type||"ismeretlen"))});
+  peer.on("connection",conn=>{
+    conn.on("data",d=>hostMsg(conn,d));
+    conn.on("close",()=>dropPlayer(conn.peer));
+  });
+});
+function hostMsg(conn,d){
+  if(!d||typeof d!=="object")return;
+  const st=P.st;
+  if(d.t==="join"){
+    if(st.players.length>=MAXP){conn.send({t:"full"});return}
+    const name=String(d.name||"Játékos").slice(0,14);
+    P.conns.set(conn.peer,conn);
+    if(!st.players.find(p=>p.id===conn.peer))st.players.push({id:conn.peer,name,alive:st.phase!=="play",score:0,c:PCOL[st.players.length%10]});
+    broadcast();
+  }else if(d.t==="ans"){hostAnswer(conn.peer,String(d.text||"").slice(0,60))}
+  else if(d.t==="give"){hostGive(conn.peer)}
+}
+function dropPlayer(id){
+  const st=P.st;if(!st)return;
+  P.conns.delete(id);
+  const i=st.players.findIndex(p=>p.id===id);if(i<0)return;
+  const wasTurn=st.phase==="play"&&i===st.turn;
+  st.players.splice(i,1);
+  if(st.phase==="play"){
+    if(i<st.turn)st.turn--;
+    if(checkWin())return;
+    if(wasTurn){st.turn=(st.turn-1+st.players.length)%st.players.length;nextTurn()}else broadcast();
+  }else broadcast();
+}
+
+// online: csatlakozás
+$("pJoin").addEventListener("click",async()=>{
+  const name=$("pNameJoin").value.trim().slice(0,14);if(!name)return menuMsg("Írd be a neved!");
+  const code=$("pCode").value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code))return menuMsg("A kód 4 betű.");
+  LS.set("krillio:name",name);
+  menuMsg("Csatlakozás…");
+  try{await loadPeer()}catch(e){return menuMsg("Az online szoba ebben a környezetben nem érhető el. Nyisd meg a játékot a saját weboldalán.")}
+  const peer=new Peer();P.peer=peer;
+  const to=setTimeout(()=>{menuMsg("Nem található ilyen szoba.");try{peer.destroy()}catch(e){}},12000);
+  peer.on("open",id=>{
+    const conn=peer.connect("krillio-hu-"+code,{reliable:true});P.conn=conn;
+    conn.on("open",()=>{clearTimeout(to);P.mode="client";P.me=id;conn.send({t:"join",name});menuMsg("")});
+    conn.on("data",clientMsg);
+    conn.on("close",()=>{if(P.mode==="client"){resetParty();openParty();menuMsg("A szoba bezárult.")}});
+  });
+  peer.on("error",e=>{clearTimeout(to);menuMsg(e.type==="peer-unavailable"?"Nem található ilyen szoba.":"Kapcsolati hiba.")});
+});
+function clientMsg(d){
+  if(!d||typeof d!=="object")return;
+  if(d.t==="state"){P.st=d.s;P.st.dl=Date.now()+d.s.left;renderParty()}
+  else if(d.t==="nope"){partyNope(String(d.msg||""))}
+  else if(d.t==="full"){menuMsg("A szoba megtelt.")}
+}
+
+// játékmenet (host vagy helyi)
+function hostStart(){
+  const st=P.st;
+  const pool=Q.map((_,i)=>i).filter(i=>!Q[i].np&&Q[i].d<=2&&IDX[i].list.length>=60);
+  st.qi=pool[Math.floor(Math.random()*pool.length)];
+  st.used=[];st.last=null;st.winner=null;st.phase="play";
+  st.players.forEach(p=>p.alive=true);
+  st.turn=Math.floor(Math.random()*st.players.length);
+  st.dl=Date.now()+TURN;
+  clearInterval(P.timer);P.timer=setInterval(()=>{if(P.st.phase==="play"&&Date.now()>P.st.dl)eliminate()},200);
+  broadcast();
+}
+function hostAnswer(pid,text){
+  const st=P.st;if(st.phase!=="play")return;
+  const cur=st.players[st.turn];if(!cur||cur.id!==pid)return;
+  const m=match(st.qi,text);
+  if(!m)return sendNope(pid,`„${text}” nincs a listán.`);
+  if(m.amb)return sendNope(pid,`Melyikre gondolsz? ${m.amb.slice(0,4).map(x=>x.name).join(", ")}`);
+  if(st.used.includes(m.e.name))return sendNope(pid,`${m.e.name} már elhangzott!`);
+  st.used.push(m.e.name);cur.score+=PTS[m.e.ti]*10;
+  st.last={kind:"ok",name:cur.name,ans:m.e.name,ti:m.e.ti,seq:++st.seq};
+  nextTurn();
+}
+function hostGive(pid){const st=P.st;if(st.phase==="play"&&st.players[st.turn]?.id===pid)eliminate()}
+function eliminate(){
+  const st=P.st,cur=st.players[st.turn];if(!cur)return;
+  cur.alive=false;st.last={kind:"out",name:cur.name,seq:++st.seq};
+  if(checkWin())return;
+  nextTurn();
+}
+function checkWin(){
+  const st=P.st,alive=st.players.filter(p=>p.alive);
+  if(alive.length<=1){st.phase="over";st.winner=alive[0]?alive[0].name:null;clearInterval(P.timer);broadcast();return true}
+  return false;
+}
+function nextTurn(){
+  const st=P.st,n=st.players.length;let i=st.turn;
+  for(let k=0;k<n;k++){i=(i+1)%n;if(st.players[i].alive)break}
+  st.turn=i;st.dl=Date.now()+TURN;broadcast();
+}
+function sendNope(pid,msg){if(P.mode==="local"||pid===P.me)partyNope(msg);else P.conns.get(pid)?.send({t:"nope",msg})}
+function broadcast(){
+  const st=P.st;
+  if(P.mode==="host"){const s=Object.assign({},st,{left:Math.max(0,st.dl-Date.now())});for(const c of P.conns.values()){try{c.send({t:"state",s})}catch(e){}}}
+  renderParty();
+}
+
+// megjelenítés
+function renderLobby(){
+  const st=P.st;
+  $("pCodeShow").textContent=st.code||"";
+  $("pLobbyList").innerHTML=st.players.map(p=>`<span style="background:${p.c};color:#0b0b14">${esc(p.name)}${p.id===P.me?" (te)":""}</span>`).join("");
+  const isHost=P.mode==="host";
+  $("pStart").classList.toggle("hide",!isHost);
+  $("pStart").disabled=st.players.length<2;
+  $("pLobbyMsg").textContent=isHost?(st.players.length<2?"Várjuk a többieket…":`${st.players.length} játékos, indulhat!`):"Várjuk, hogy a házigazda elindítsa a kört…";
+}
+function renderParty(){
+  const st=P.st;if(!st)return;
+  if(st.phase==="lobby"){renderLobby();partyView("pLobby");return}
+  if(st.last&&st.last.seq!==P.seen){P.seen=st.last.seq;if(st.last.kind==="ok")fx(st.last.ti,`${st.last.name}: ${st.last.ans}`);else{SFX.pop();banner("PUKK!",`${st.last.name} kiesett`,"#ff5c8a",1200,false);quake()}}
+  if(st.phase==="over"){
+    clearInterval(P.uiTimer);
+    $("pWin").textContent=st.winner?`${st.winner} nyert!`:"Döntetlen!";
+    $("pScores").innerHTML=st.players.slice().sort((a,b)=>b.score-a.score).map(p=>`<span style="background:${p.c};color:#0b0b14">${esc(p.name)} · ${fmt(p.score)} m</span>`).join("");
+    $("pAgain").classList.toggle("hide",P.mode==="client");
+    $("pOverMsg").textContent=P.mode==="client"?"A házigazda indíthat új kört.":"";
+    partyView("pOver");return;
+  }
+  partyView("pPlay");
+  $("pQ").textContent=Q[st.qi].q;
+  const n=st.players.length,ring=$("pRing");
+  ring.querySelectorAll(".seat").forEach(s=>s.remove());
+  st.players.forEach((p,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/n,x=50+42*Math.cos(a),y=50+42*Math.sin(a);
+    const d=document.createElement("div");
+    d.className="seat"+(i===st.turn?" cur":"")+(p.alive?"":" out");
+    d.style.left=x+"%";d.style.top=y+"%";
+    d.innerHTML=`<div class="av" style="background:${p.c}">${esc(p.name.slice(0,1).toUpperCase())}</div><div class="nm"></div><div class="sc">${fmt(p.score)} m</div>`;
+    d.querySelector(".nm").textContent=p.name+(p.id===P.me?" (te)":"");
+    ring.appendChild(d);
+  });
+  const cur=st.players[st.turn];
+  const mine=P.mode==="local"||(cur&&cur.id===P.me);
+  $("pTurn").innerHTML=cur?(P.mode==="local"?`<b style="color:${cur.c}">${esc(cur.name)}</b> következik!`:mine?`<b style="color:var(--gold)">Te jössz!</b>`:`<b style="color:${cur.c}">${esc(cur.name)}</b> gondolkodik…`):"";
+  $("pIn").disabled=!mine;document.querySelectorAll("#pForm button").forEach(b=>b.disabled=!mine);
+  if(mine&&document.activeElement!==$("pIn")){$("pIn").value="";$("pIn").focus()}
+  $("pUsed").innerHTML=st.used.length?`Elhangzott (${st.used.length}): <b>${st.used.map(esc).join(", ")}</b>`:"Még senki nem válaszolt.";
+  $("pMsg").textContent="";
+  clearInterval(P.uiTimer);P.uiTimer=setInterval(tickParty,100);tickParty();
+}
+function tickParty(){
+  const st=P.st;if(!st||st.phase!=="play")return;
+  const left=Math.max(0,st.dl-Date.now()),s=Math.ceil(left/1000);
+  if($("pT").textContent!=String(s)){$("pT").textContent=s;if(s<=5&&s>0)SFX.tick()}
+  $("pPuff").style.transform=`scale(${(1+(1-left/TURN)*.9).toFixed(2)})`;
+}
+function partyNope(msg){
+  const f=$("pForm");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");
+  $("pMsg").textContent=msg;SFX.no();$("pIn").select();
+}
+$("pForm").addEventListener("submit",e=>{
+  e.preventDefault();const v=$("pIn").value.trim();if(!norm(v))return;
+  const st=P.st;if(!st||st.phase!=="play")return;
+  if(P.mode==="client")P.conn.send({t:"ans",text:v});
+  else hostAnswer(P.mode==="local"?st.players[st.turn].id:P.me,v);
+});
+$("pGive").addEventListener("click",()=>{
+  const st=P.st;if(!st)return;
+  if(P.mode==="client")P.conn.send({t:"give"});else hostGive(P.mode==="local"?st.players[st.turn].id:P.me);
+});
+$("pStart").addEventListener("click",()=>{if(P.mode==="host"&&P.st.players.length>=2)hostStart()});
+$("pAgain").addEventListener("click",()=>{if(P.mode!=="client")hostStart()});
+$("pLeave").addEventListener("click",()=>{resetParty();openParty()});
+function resetParty(){
+  clearInterval(P.timer);clearInterval(P.uiTimer);
+  try{P.peer&&P.peer.destroy()}catch(e){}
+  Object.assign(P,{mode:null,peer:null,conn:null,me:null,st:null,seen:0});P.conns=new Map();
+}
+
+// ===== Navigáció =====
+const leaveGame=()=>{clearInterval(sTimer);if(P.mode==="local")resetParty()};
+$("toHome").addEventListener("click",()=>{leaveGame();renderHome()});
+$("navLb").addEventListener("click",()=>{leaveGame();openLb()});
+$("navRules").addEventListener("click",()=>{$("rules").classList.remove("hide");$("closeRules").focus()});
+$("closeRules").addEventListener("click",()=>{$("rules").classList.add("hide");LS.set("krillio:seen",1)});
+$("rules").addEventListener("click",e=>{if(e.target.id==="rules")$("rules").classList.add("hide")});
+$("navSound").addEventListener("click",()=>{soundOn=!soundOn;LS.set("krillio:sound",soundOn?1:0);try{localStorage.setItem("krillio:sound",soundOn?"1":"0")}catch(e){}setSoundBtn();if(soundOn)SFX.t1()});
+$("mDaily").addEventListener("click",()=>startSolo("daily"));
+$("mQuick").addEventListener("click",()=>startSolo("quick"));
+$("mEndless").addEventListener("click",()=>startSolo("endless"));
+$("mParty").addEventListener("click",openParty);
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")$("rules").classList.add("hide");
+  if(e.key==="Enter"&&S&&S.locked&&!$("solo").classList.contains("hide")&&$("sNext")&&document.activeElement!==$("sNext")){e.preventDefault();nextSolo()}
+});
+setSoundBtn();
+renderHome();
+if(!LS.get("krillio:seen",0))$("rules").classList.remove("hide");
+}
+</script>
+</body>
+</html>
