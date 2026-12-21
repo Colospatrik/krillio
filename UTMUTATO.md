@@ -1,5 +1,8 @@
 # Krillió – útmutató
 
+> **Legegyszerűbb út (Groq-kulcs nem kell):** nyisd meg ezt a linket: https://deploy.workers.cloudflare.com/?url=https://github.com/Colospatrik/krillio/tree/main/worker – lépj be Cloudflare-be (ingyenes, GitHubbal is lehet), nyomd meg a **Deploy** gombot, és a kapott `https://krillio.….workers.dev` címet küldd el Claude-nak. A tárhelyet (KV) és az AI-t a gomb magától beállítja. Az alábbi kézi lépések csak akkor kellenek, ha ez nem működik.
+
+
 A játék itt fut: https://colospatrik.github.io/krillio/
 
 Fájlok:
