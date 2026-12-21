@@ -1,61 +1,51 @@
-# Krillió – így teszed ki ingyen a netre
+# Krillió – útmutató
 
-A játék egyetlen fájl: `index.html`. Bármilyen ingyenes statikus tárhelyen működik, szerver és fizetés nélkül.
+A játék itt fut: https://colospatrik.github.io/krillio/
 
-## 1. Kitétel a netre (kb. 5 perc, ingyenes)
+Fájlok:
+- `index.html` – maga a játék
+- `kerdesek1.js` … `kerdesek7.js` – a kérdések (kb. 200)
+- `worker/worker.js` – a szerver az AI-ellenőrzéshez és a közös ranglistához (Cloudflare-en fut)
 
-**Netlify (a legegyszerűbb)**
-1. Csinálj egy mappát, pl. `krillio`, és tedd bele az `index.html`-t.
-2. Nyisd meg: https://app.netlify.com/drop
-3. Húzd rá a mappát az oldalra.
-4. Regisztrálj ingyen (Google-fiókkal is lehet), hogy az oldal megmaradjon. Regisztráció nélkül a feltöltött oldal kb. egy óra múlva eltűnik.
-5. Kapsz egy linket, pl. `valami-nev.netlify.app`. A *Site settings → Change site name* alatt átírhatod, pl. `krillio.netlify.app`-ra.
+## AI-ellenőrzés és közös ranglista bekapcsolása (ingyenes, kb. 15 perc)
 
-Ha frissíteni akarod: Netlify → a site → *Deploys* → húzd rá újra a mappát.
+Ha a játékos válasza nincs a kérdés listáján, a játék megkérdezi az AI-t. Az AI szükség esetén rákeres a weben, eldönti, hogy helyes-e a válasz, és besorolja ritkaság szerint. Pl. „híres festő: Hitler” → nem fogadja el, mert nem festőként híres. Amíg az AI dolgozik, az óra áll. Minden egyszer már ellenőrzött választ megjegyez, így a következő játékosnál azonnal jön az eredmény, és nem fogy a keret.
 
-(Alternatíva: GitHub Pages vagy Cloudflare Pages, szintén ingyenes.)
+Az AI-kulcs nem kerülhet a nyilvános játékba, mert bárki ellophatná. Ezért egy ingyenes Cloudflare Workerben fut, ami a kulcsot titokban tartja.
 
-## 2. Többjátékos online szoba
+### 1. Groq AI-kulcs (ingyenes, bankkártya nem kell)
+1. Menj ide: https://console.groq.com – regisztrálj (Google-fiókkal is lehet).
+2. Bal oldalt *API Keys* → *Create API Key* → adj neki nevet (pl. `krillio`) → másold ki a kulcsot (`gsk_...`). Most mentsd el valahova, később nem látod újra.
+3. Ingyenes kerettel nem tud pénzt levonni: ha elfogy a napi keret, egyszerűen hibát ad, a játék ilyenkor „Az AI most nem érhető el” üzenetet ír, és lehet tovább próbálkozni.
 
-Ehhez nem kell semmit beállítanod. A szobák a PeerJS ingyenes kapcsolódási szolgáltatásával működnek: a házigazda böngészője „a szerver”, a többiek kóddal csatlakoznak hozzá.
-- A házigazda maradjon az oldalon, amíg tart a játék. Ha bezárja, a szoba megszűnik.
-- Néhány céges vagy iskolai wifi blokkolhatja a közvetlen kapcsolatot. Mobilneten szinte mindig működik.
+### 2. Cloudflare Worker (ingyenes)
+1. Regisztrálj: https://dash.cloudflare.com/sign-up
+2. **KV-tár létrehozása:** bal oldalt *Storage & Databases* → *KV* → *Create* (*Create namespace*) → név: `krillio` → *Create*.
+3. **Worker létrehozása:** bal oldalt *Compute (Workers)* → *Workers & Pages* → *Create* → *Start with Hello World!* → név: `krillio` → *Deploy*.
+4. *Edit code* → töröld ki a benne lévő kódot, másold be a `worker/worker.js` teljes tartalmát → *Deploy*.
+5. Vissza a Workerhez → *Settings* (Beállítások) → *Bindings* → *Add binding* → *KV namespace* → **Variable name: `KRILLIO`** (nagybetűvel!), namespace: `krillio` → *Add binding*.
+6. *Settings* → *Variables and Secrets* → *Add* → Type: **Secret**, név: **`GROQ_API_KEY`**, érték: a Groq-kulcsod → *Deploy*.
+7. A Worker oldalán fent látod a címét, pl. `https://krillio.valami.workers.dev`. Ha megnyitod, ezt kell látnod: `{"ok":true,"name":"krillio"}`.
 
-## 3. Közös online ranglista (opcionális, ingyenes)
+### 3. Bekötés a játékba
+Küldd el Claude-nak a Worker címét, és beállítja. Vagy kézzel: az `index.html`-ben keresd meg ezt a sort:
 
-Beállítás nélkül a ranglista **csak az adott eszközön** tárolódik. Ha azt akarod, hogy mindenki ugyanazt a ranglistát lássa:
+`const CFG={API_URL:""};`
 
-1. Menj ide: https://console.firebase.google.com → *Projekt létrehozása* (ingyenes Spark csomag, bankkártya nem kell).
-2. Bal oldalt: *Build → Realtime Database → Create database* → válassz európai helyet → *Start in locked mode*.
-3. A *Rules* fülön cseréld le a szabályokat erre, majd *Publish*:
+és írd az idézőjelek közé a Worker címét, majd töltsd fel a GitHubra.
 
-```json
-{
-  "rules": {
-    "scores": {
-      ".read": true,
-      "$board": {
-        "$id": {
-          ".write": "!data.exists()",
-          ".validate": "newData.hasChildren(['name','score','date']) && newData.child('name').isString() && newData.child('name').val().length <= 18 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 100000"
-        }
-      }
-    }
-  }
-}
-```
+Ha más címen is futtatod a játékot (nem a colospatrik.github.io-n), a Workernél adj hozzá egy `ALLOWED_ORIGINS` nevű sima (nem titkos) változót, vesszővel elválasztva, pl.: `https://colospatrik.github.io,https://krillio.netlify.app`
 
-4. A *Data* fülön fent látod az adatbázis címét, pl. `https://krillio-12345-default-rtdb.europe-west1.firebasedatabase.app`
-5. Nyisd meg az `index.html`-t egy szövegszerkesztőben, keresd meg ezt a sort:
-   `const CFG={LEADERBOARD_URL:""};`
-   és írd az idézőjelek közé a címet.
-6. Töltsd fel újra a Netlify-ra (1. pont).
+### Keretek (2026 végén)
+- Groq ingyenes: a webes keresést futtató `groq/compound` modell nagyjából napi 250 kérésig ingyenes. Ha elfogy, a Worker automatikusan a `groq/compound-mini`, majd az `openai/gpt-oss-120b` modellt próbálja (ez utóbbi nem keres a weben, a saját tudásából dönt).
+- Cloudflare ingyenes: napi 100 000 kérés és 1000 KV-írás, ami bőven elég.
+- A Worker IP-címenként percenként 12 AI-ellenőrzést enged, hogy valaki ne tudja egyedül elhasználni a keretet.
 
-Megjegyzés: így bárki írhat eredményt a ranglistára, tehát egy ügyes ember be tud írni kamu pontszámot. A szabály ezt korlátozza (max. 100 000 m, már meglévőt nem írhat felül), de teljesen kizárni csak szerveroldali ellenőrzéssel lehetne.
+## Többjátékos online szoba
+Ehhez nem kell semmit beállítani. A szobák a PeerJS ingyenes kapcsolódási szolgáltatásával működnek. A házigazda maradjon az oldalon, amíg tart a játék. Néhány céges vagy iskolai wifi blokkolhatja a közvetlen kapcsolatot, mobilneten szinte mindig működik.
 
-## 4. Kérdések szerkesztése
-
-Az `index.html`-ben a `const Q=[` résznél van az összes kérdés. Egy kérdés így néz ki:
+## Kérdések szerkesztése
+A kérdések a `kerdesek*.js` fájlokban vannak. Egy kérdés így néz ki:
 
 ```js
 {d:1,q:"Nevezz meg egy gyümölcsöt!",t:["Alma|Banán", "Cseresznye|Meggy", "Ribizli", "Naspolya", "Durián"]}
@@ -65,3 +55,4 @@ Az `index.html`-ben a `const Q=[` résznél van az összes kérdés. Egy kérdé
 - `t`: öt csoport a gyakoritól a legritkábbig: Gyakori (100 m), Rajban úszó (300 m), Ritka (600 m), Mélyvízi (850 m), Egy a krillióból (1000 m).
 - `|` választja el a válaszokat, `/` a más írásmódokat: `Krumpli/burgonya`.
 - `np:1`: a kérdés nem kerül be a többjátékos körbe (kevés válasz van rá).
+- Ami nincs a listán, azt az AI ellenőrzi (ha be van kötve), és a listán lévő példák alapján sorolja be.
