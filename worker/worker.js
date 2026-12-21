@@ -3,9 +3,11 @@
 //   POST /check        → AI-val (webes kereséssel) ellenőrzi a listán nem szereplő választ, és besorolja ritkaság szerint
 //   GET  /scores/:tábla → ranglista lekérése
 //   POST /scores/:tábla → eredmény mentése
-// Beállítás: lásd UTMUTATO.md. Kell egy KRILLIO nevű KV-tár és egy GROQ_API_KEY titok.
+// Beállítás: lásd UTMUTATO.md. Kell egy KRILLIO nevű KV-tár és egy AI nevű Workers AI-kötés.
+// (Opcionális: GROQ_API_KEY titok – ha megvan, a Groq webes keresést futtató modelljét használja előbb.)
 
-const MODELS = ["groq/compound", "groq/compound-mini", "openai/gpt-oss-120b"]; // sorrendben próbálja
+const MODELS = ["groq/compound", "groq/compound-mini", "openai/gpt-oss-120b"]; // Groq, ha van kulcs
+const CF_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"]; // Cloudflare Workers AI
 const CACHE_DAYS = 120;
 const PER_MINUTE = 12; // AI-ellenőrzés / perc / IP (visszaélés ellen)
 const hits = new Map();
@@ -63,7 +65,7 @@ async function check(body, env) {
   const key = "c:" + norm(q).slice(0, 80) + "|" + norm(answer);
   const cached = await env.KRILLIO.get(key, "json");
   if (cached) return { ...cached, cached: true };
-  if (!env.GROQ_API_KEY) return { error: "Nincs beállítva AI-kulcs." };
+  if (!env.GROQ_API_KEY && !env.AI) return { error: "Nincs beállítva AI." };
 
   const ex = Array.isArray(body.examples) ? body.examples.slice(0, 5).map(a => (Array.isArray(a) ? a : []).slice(0, 6).map(x => String(x).slice(0, 40))) : [];
   const tierNames = ["0 – gyakori (a legtöbben ezt mondják)", "1 – sokan mondják", "2 – ritka", "3 – nagyon ritka", "4 – szinte senki, csak szakértő"];
@@ -82,7 +84,8 @@ Csak egyetlen JSON-objektumot adj vissza, mást semmit:
   const user = `Kérdés: ${q}\nA játékos válasza: «${answer}»\n${exText ? "Példák a ritkasági skálára ennél a kérdésnél:\n" + exText : ""}`;
 
   let out = null, lastErr = "";
-  for (const model of (env.MODEL ? [env.MODEL] : MODELS)) {
+  const parse = (text, model) => { const m = String(text || "").match(/\{[\s\S]*\}/); if (!m) return null; try { const o = JSON.parse(m[0]); o.model = model; return o; } catch (e) { return null; } };
+  for (const model of (env.GROQ_API_KEY ? (env.MODEL ? [env.MODEL] : MODELS) : [])) {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
@@ -94,6 +97,16 @@ Csak egyetlen JSON-objektumot adj vissza, mást semmit:
     const m = text.match(/\{[\s\S]*\}/);
     if (!m) { lastErr = model + ": nincs JSON"; continue; }
     try { out = JSON.parse(m[0]); out.model = model; break; } catch (e) { lastErr = model + ": rossz JSON"; }
+  }
+  if (!out && env.AI) {
+    for (const model of CF_MODELS) {
+      try {
+        const r = await env.AI.run(model, { messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: 300, temperature: 0 });
+        out = parse(r && (r.response ?? r.result?.response), model);
+        if (out) break;
+        lastErr = model + ": nincs JSON";
+      } catch (e) { lastErr = model + ": " + String(e && e.message || e).slice(0, 80); }
+    }
   }
   if (!out) return { error: "Az AI most nem érhető el. (" + lastErr + ")" };
 

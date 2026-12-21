@@ -1,0 +1,8 @@
+{
+  "name": "krillio",
+  "main": "worker.js",
+  "compatibility_date": "2025-11-01",
+  "kv_namespaces": [{ "binding": "KRILLIO" }],
+  "ai": { "binding": "AI" },
+  "vars": { "ALLOWED_ORIGINS": "https://colospatrik.github.io" }
+}
