@@ -4,7 +4,7 @@ A játék itt fut: https://colospatrik.github.io/krillio/
 
 Fájlok:
 - `index.html` – maga a játék
-- `kerdesek1.js` … `kerdesek7.js` – a kérdések (kb. 200)
+- `kerdesek1.js` … `kerdesek14.js` – a kérdések (kb. 500)
 - `worker/worker.js` – a szerver az AI-ellenőrzéshez és a közös ranglistához (Cloudflare-en fut)
 
 ## AI-ellenőrzés és közös ranglista bekapcsolása (ingyenes, kb. 15 perc)
