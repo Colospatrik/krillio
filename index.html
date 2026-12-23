@@ -270,7 +270,7 @@ form input{flex:1 1 240px}
 <main id="party" class="hide">
   <section id="pMenu">
     <h2>Többjátékos kör</h2>
-    <p class="mute" style="max-width:60ch">Mindenki ugyanarra a kérdésre válaszol, sorban körbe. Egy válasz csak egyszer hangozhat el. Egy kérdés addig megy, amíg valaki el nem veszít egy szívet, vagy le nem megy két teljes kör. Mindenkinek 3 élete van: akinek 30 másodperc alatt nincs új jó válasza (vagy feladja), az veszít egy szívet, és aki mindet elveszíti, kiesik. Az utolsó játékos nyer.</p>
+    <p class="mute" style="max-width:60ch">Mindenki ugyanarra a kérdésre válaszol, sorban körbe. Egy válasz csak egyszer hangozhat el. Egy kérdés addig megy, amíg valaki el nem veszít egy szívet, vagy le nem megy 1–3 kör (hogy pontosan hány, azt senki sem tudja). Mindenkinek 3 élete van: akinek 30 másodperc alatt nincs új jó válasza (vagy feladja), az veszít egy szívet, és aki mindet elveszíti, kiesik. Az utolsó játékos nyer.</p>
     <div class="pgrid">
       <div class="pcard px">
         <h3>Szoba nyitása</h3>
@@ -902,7 +902,7 @@ function hostStart(){
   pickPartyQ();
   st.last=null;st.winner=null;st.phase="play";
   st.players.forEach(p=>{p.alive=true;p.lives=LIVES;p.score=0});
-  st.rq=2*st.players.length;
+  st.rq=st.qr*st.players.length;
   st.turn=Math.floor(Math.random()*st.players.length);
   st.dl=Date.now()+TURN;
   clearInterval(P.timer);P.timer=setInterval(()=>{if(P.st.phase==="play"&&!P.st.checking&&Date.now()>P.st.dl)eliminate()},200);
@@ -947,12 +947,13 @@ function pickPartyQ(){
   const fresh=pool.filter(i=>!st.asked.includes(i));if(fresh.length)pool=fresh;else st.asked=[];
   st.qi=pool[Math.floor(Math.random()*pool.length)];
   st.asked.push(st.qi);st.used=[];st.round=(st.round||0)+1;
+  st.qr=1+Math.floor(Math.random()*3); // ennyi körig tart a kérdés (titkos)
 }
 function nextTurn(fail){
   const st=P.st,n=st.players.length;let i=st.turn;
   const alive=st.players.filter(p=>p.alive).length;
-  st.rq=Math.min((st.rq||0)-1,2*alive);
-  if(fail||st.rq<=0){pickPartyQ();st.rq=2*alive}
+  st.rq=Math.min((st.rq||0)-1,(st.qr||2)*alive);
+  if(fail||st.rq<=0){pickPartyQ();st.rq=st.qr*alive}
   for(let k=0;k<n;k++){i=(i+1)%n;if(st.players[i].alive)break}
   st.turn=i;st.dl=Date.now()+TURN;broadcast();
 }
