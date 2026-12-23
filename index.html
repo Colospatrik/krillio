@@ -270,7 +270,7 @@ form input{flex:1 1 240px}
 <main id="party" class="hide">
   <section id="pMenu">
     <h2>Többjátékos kör</h2>
-    <p class="mute" style="max-width:60ch">Mindenki ugyanarra a kérdésre válaszol, sorban körbe. Egy válasz csak egyszer hangozhat el. Minden körben új kérdés jön. Mindenkinek 3 élete van: akinek 30 másodperc alatt nincs új jó válasza (vagy feladja), az veszít egy szívet, és aki mindet elveszíti, kiesik. Az utolsó játékos nyer.</p>
+    <p class="mute" style="max-width:60ch">Mindenki ugyanarra a kérdésre válaszol, sorban körbe. Egy válasz csak egyszer hangozhat el. Egy kérdés addig megy, amíg valaki el nem veszít egy szívet, vagy le nem megy két teljes kör. Mindenkinek 3 élete van: akinek 30 másodperc alatt nincs új jó válasza (vagy feladja), az veszít egy szívet, és aki mindet elveszíti, kiesik. Az utolsó játékos nyer.</p>
     <div class="pgrid">
       <div class="pcard px">
         <h3>Szoba nyitása</h3>
@@ -902,7 +902,7 @@ function hostStart(){
   pickPartyQ();
   st.last=null;st.winner=null;st.phase="play";
   st.players.forEach(p=>{p.alive=true;p.lives=LIVES;p.score=0});
-  st.rq=st.players.length;
+  st.rq=2*st.players.length;
   st.turn=Math.floor(Math.random()*st.players.length);
   st.dl=Date.now()+TURN;
   clearInterval(P.timer);P.timer=setInterval(()=>{if(P.st.phase==="play"&&!P.st.checking&&Date.now()>P.st.dl)eliminate()},200);
@@ -931,10 +931,10 @@ function hostGive(pid){const st=P.st;if(st.phase==="play"&&!st.checking&&st.play
 function eliminate(){
   const st=P.st,cur=st.players[st.turn];if(!cur)return;
   cur.lives=(cur.lives??LIVES)-1;
-  if(cur.lives>0){st.last={kind:"hurt",name:cur.name,lives:cur.lives,seq:++st.seq};nextTurn();return}
+  if(cur.lives>0){st.last={kind:"hurt",name:cur.name,lives:cur.lives,seq:++st.seq};nextTurn(true);return}
   cur.alive=false;st.last={kind:"out",name:cur.name,seq:++st.seq};
   if(checkWin())return;
-  nextTurn();
+  nextTurn(true);
 }
 function checkWin(){
   const st=P.st,alive=st.players.filter(p=>p.alive);
@@ -948,10 +948,11 @@ function pickPartyQ(){
   st.qi=pool[Math.floor(Math.random()*pool.length)];
   st.asked.push(st.qi);st.used=[];st.round=(st.round||0)+1;
 }
-function nextTurn(){
+function nextTurn(fail){
   const st=P.st,n=st.players.length;let i=st.turn;
-  st.rq=Math.min((st.rq||0)-1,st.players.filter(p=>p.alive).length);
-  if(st.rq<=0){pickPartyQ();st.rq=st.players.filter(p=>p.alive).length}
+  const alive=st.players.filter(p=>p.alive).length;
+  st.rq=Math.min((st.rq||0)-1,2*alive);
+  if(fail||st.rq<=0){pickPartyQ();st.rq=2*alive}
   for(let k=0;k<n;k++){i=(i+1)%n;if(st.players[i].alive)break}
   st.turn=i;st.dl=Date.now()+TURN;broadcast();
 }
@@ -989,8 +990,8 @@ function renderParty(){
     partyView("pOver");return;
   }
   partyView("pPlay");
-  if(P.lastQ!==st.qi){const first=P.lastQ==null;P.lastQ=st.qi;if(!first&&st.round>1)setTimeout(()=>banner("Új kérdés!",`${st.round}. kör`,"#3ee6c4",1300,false),st.last&&st.last.kind!=="ok"?1300:900)}
-  $("pQ").textContent=`${st.round||1}. kör – `+Q[st.qi].q;
+  if(P.lastQ!==st.qi){const first=P.lastQ==null;P.lastQ=st.qi;if(!first&&st.round>1)setTimeout(()=>banner("Új kérdés!",`${st.round}. kérdés`,"#3ee6c4",1300,false),st.last&&st.last.kind!=="ok"?1300:900)}
+  $("pQ").textContent=`${st.round||1}. kérdés – `+Q[st.qi].q;
   const n=st.players.length,ring=$("pRing");
   ring.querySelectorAll(".seat").forEach(s=>s.remove());
   if(P.lastTurn!==st.turn+":"+(st.last?st.last.seq:0)){P.lastTurn=st.turn+":"+(st.last?st.last.seq:0);P.typ=null}
