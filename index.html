@@ -559,14 +559,14 @@ const AI={
   on:()=>!!CFG.API_URL,
   async check(qi,answer){
     const q=Q[qi],key=norm(q.q)+"|"+norm(answer);
-    const cache=LS.get("krillio:ai",{});
+    const cache=LS.get("krillio:ai2",{});
     if(cache[key])return cache[key];
     const examples=q.t.map(s=>s.split("|").filter(x=>x&&!x.includes("?")).slice(0,6).map(x=>x.split("/")[0]));
     const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
     try{
       const r=await fetch(API()+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q.q,answer,examples}),signal:ctl.signal});
       const j=await r.json();
-      if(j&&!j.error&&typeof j.valid==="boolean"){const ks=Object.keys(cache);if(ks.length>400)delete cache[ks[0]];cache[key]=j;LS.set("krillio:ai",cache);return j}
+      if(j&&!j.error&&typeof j.valid==="boolean"){const ks=Object.keys(cache);if(ks.length>400)delete cache[ks[0]];cache[key]=j;LS.set("krillio:ai2",cache);return j}
       return {error:(j&&j.error)||"Az AI most nem válaszolt."};
     }catch(e){return {error:"Nem sikerült elérni az AI-t."}}
     finally{clearTimeout(to)}
