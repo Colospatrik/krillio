@@ -87,7 +87,7 @@ nav button{font-size:16px;padding:4px 12px}
         <button class="mode pink" id="mDaily"><i>☀</i><b id="mDailyT">Napi merülés</b><span>5 kérdés, mindenkinek ugyanaz, naponta egyszer</span></button>
         <button class="mode gold" id="mQuick"><i>▶</i><b>Gyors merülés</b><span>5 véletlen kérdés, annyiszor, ahányszor csak akarod</span></button>
         <button class="mode teal" id="mEndless"><i>∞</i><b>Végtelen mód</b><span>3 oxigénpalack, addig mész, amíg bírod</span></button>
-        <button class="mode" id="mParty"><i>◎</i><b>Többjátékos kör</b><span>Körbemegy a kérdés, aki nem tud válaszolni, kiesik</span></button>
+        <button class="mode" id="mParty"><i>◎</i><b>Többjátékos kör</b><span>Körbemegy a kérdés, 3 élettel – az utolsó túlélő nyer</span></button>
       </div>
     </div>
     <div class="scene" id="scene" aria-hidden="true">
@@ -239,6 +239,8 @@ form input{flex:1 1 240px}
 .seat .kr.flip{transform:scaleX(-1)}
 .seat .nm{font-size:16px;text-shadow:2px 2px 0 #000;overflow-wrap:anywhere}
 .seat .sc{font-size:13px;color:var(--mute)}
+.seat .hp{font-size:18px;line-height:1;color:#ff5c8a;text-shadow:2px 2px 0 #000;letter-spacing:2px}
+.seat .hp i{font-style:normal;color:#ffffff30}
 .seat.cur{z-index:2}
 .seat.cur .kw{animation:bob 1s steps(2) infinite}
 .seat.cur .kr{filter:drop-shadow(2px 0 0 #ffd23f) drop-shadow(-2px 0 0 #ffd23f) drop-shadow(0 2px 0 #ffd23f) drop-shadow(0 -2px 0 #ffd23f)}
@@ -268,7 +270,7 @@ form input{flex:1 1 240px}
 <main id="party" class="hide">
   <section id="pMenu">
     <h2>Többjátékos kör</h2>
-    <p class="mute" style="max-width:60ch">Mindenki ugyanarra a kérdésre válaszol, sorban körbe. Egy válasz csak egyszer hangozhat el. Akinek 30 másodperc alatt nincs új jó válasza, kiesik. Az utolsó játékos nyer.</p>
+    <p class="mute" style="max-width:60ch">Mindenki ugyanarra a kérdésre válaszol, sorban körbe. Egy válasz csak egyszer hangozhat el. Minden körben új kérdés jön. Mindenkinek 3 élete van: akinek 30 másodperc alatt nincs új jó válasza (vagy feladja), az veszít egy szívet, és aki mindet elveszíti, kiesik. Az utolsó játékos nyer.</p>
     <div class="pgrid">
       <div class="pcard px">
         <h3>Szoba nyitása</h3>
@@ -899,7 +901,7 @@ function hostStart(){
   st.asked=[];st.round=0;
   pickPartyQ();
   st.last=null;st.winner=null;st.phase="play";
-  st.players.forEach(p=>p.alive=true);
+  st.players.forEach(p=>{p.alive=true;p.lives=LIVES;p.score=0});
   st.rq=st.players.length;
   st.turn=Math.floor(Math.random()*st.players.length);
   st.dl=Date.now()+TURN;
@@ -928,6 +930,8 @@ async function hostAnswer(pid,text){
 function hostGive(pid){const st=P.st;if(st.phase==="play"&&!st.checking&&st.players[st.turn]?.id===pid)eliminate()}
 function eliminate(){
   const st=P.st,cur=st.players[st.turn];if(!cur)return;
+  cur.lives=(cur.lives??LIVES)-1;
+  if(cur.lives>0){st.last={kind:"hurt",name:cur.name,lives:cur.lives,seq:++st.seq};nextTurn();return}
   cur.alive=false;st.last={kind:"out",name:cur.name,seq:++st.seq};
   if(checkWin())return;
   nextTurn();
@@ -975,7 +979,7 @@ function renderLobby(){
 function renderParty(){
   const st=P.st;if(!st)return;
   if(st.phase==="lobby"){renderLobby();partyView("pLobby");return}
-  if(st.last&&st.last.seq!==P.seen){P.seen=st.last.seq;if(st.last.kind==="ok")fx(st.last.ti,`${st.last.name}: ${st.last.ans}`);else{SFX.pop();banner("PUKK!",`${st.last.name} kiesett`,"#ff5c8a",1200,false);quake()}}
+  if(st.last&&st.last.seq!==P.seen){P.seen=st.last.seq;if(st.last.kind==="ok")fx(st.last.ti,`${st.last.name}: ${st.last.ans}`);else if(st.last.kind==="hurt"){SFX.no();banner("−1 ♥",`${st.last.name}: még ${st.last.lives} élet`,"#ff5c8a",1200,false)}else{SFX.pop();banner("PUKK!",`${st.last.name} kiesett`,"#ff5c8a",1200,false);quake()}}
   if(st.phase==="over"){
     clearInterval(P.uiTimer);
     $("pWin").textContent=st.winner?`${st.winner} nyert!`:"Döntetlen!";
@@ -985,7 +989,7 @@ function renderParty(){
     partyView("pOver");return;
   }
   partyView("pPlay");
-  if(P.lastQ!==st.qi){const first=P.lastQ==null;P.lastQ=st.qi;if(!first&&st.round>1)setTimeout(()=>banner("Új kérdés!",`${st.round}. kör`,"#3ee6c4",1300,false),900)}
+  if(P.lastQ!==st.qi){const first=P.lastQ==null;P.lastQ=st.qi;if(!first&&st.round>1)setTimeout(()=>banner("Új kérdés!",`${st.round}. kör`,"#3ee6c4",1300,false),st.last&&st.last.kind!=="ok"?1300:900)}
   $("pQ").textContent=`${st.round||1}. kör – `+Q[st.qi].q;
   const n=st.players.length,ring=$("pRing");
   ring.querySelectorAll(".seat").forEach(s=>s.remove());
@@ -997,7 +1001,7 @@ function renderParty(){
     d.className="seat"+(i===st.turn?" cur":"")+(p.alive?"":" out");
     d.dataset.id=p.id;
     d.style.left=x+"%";d.style.top=y+"%";
-    d.innerHTML=`<div class="say ${y<50?"dn":"up"}"></div><div class="kw"><img class="kr pix${Math.cos(a)>0.01?" flip":""}" alt="" src="${krillOf(p.c)}"></div><div class="nm"></div><div class="sc">${fmt(p.score)} m</div>`;
+    d.innerHTML=`<div class="say ${y<50?"dn":"up"}"></div><div class="kw"><img class="kr pix${Math.cos(a)>0.01?" flip":""}" alt="" src="${krillOf(p.c)}"></div><div class="nm"></div><div class="hp">${"♥".repeat(Math.max(0,p.alive?(p.lives??LIVES):0))}<i>${"♥".repeat(Math.max(0,LIVES-(p.alive?(p.lives??LIVES):0)))}</i></div><div class="sc">${fmt(p.score)} m</div>`;
     d.querySelector(".nm").textContent=p.name+(p.id===P.me?" (te)":"");
     ring.appendChild(d);
   });
