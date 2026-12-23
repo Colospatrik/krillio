@@ -298,6 +298,7 @@ form input{flex:1 1 240px}
       </div>
     </div>
     <div class="msg" id="pMenuMsg"></div>
+    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24b – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
   </section>
 
   <section id="pLobby" class="hide" style="text-align:center">
@@ -378,20 +379,21 @@ form input{flex:1 1 240px}
 </div>
 <div id="fx" aria-hidden="true"></div>
 
-<script src="kerdesek1.js"></script>
-<script src="kerdesek2.js"></script>
-<script src="kerdesek3.js"></script>
-<script src="kerdesek4.js"></script>
-<script src="kerdesek5.js"></script>
-<script src="kerdesek6.js"></script>
-<script src="kerdesek7.js"></script>
-<script src="kerdesek8.js"></script>
-<script src="kerdesek9.js"></script>
-<script src="kerdesek10.js"></script>
-<script src="kerdesek11.js"></script>
-<script src="kerdesek12.js"></script>
-<script src="kerdesek13.js"></script>
-<script src="kerdesek14.js"></script>
+<script src="kerdesek1.js?v=2026-12-24b"></script>
+<script src="kerdesek2.js?v=2026-12-24b"></script>
+<script src="kerdesek3.js?v=2026-12-24b"></script>
+<script src="kerdesek4.js?v=2026-12-24b"></script>
+<script src="kerdesek5.js?v=2026-12-24b"></script>
+<script src="kerdesek6.js?v=2026-12-24b"></script>
+<script src="kerdesek7.js?v=2026-12-24b"></script>
+<script src="kerdesek8.js?v=2026-12-24b"></script>
+<script src="kerdesek9.js?v=2026-12-24b"></script>
+<script src="kerdesek10.js?v=2026-12-24b"></script>
+<script src="kerdesek11.js?v=2026-12-24b"></script>
+<script src="kerdesek12.js?v=2026-12-24b"></script>
+<script src="kerdesek13.js?v=2026-12-24b"></script>
+<script src="kerdesek14.js?v=2026-12-24b"></script>
+<script src="kerdesek15.js?v=2026-12-24b"></script>
 <script>
 {
 // ===== Beállítás =====
@@ -787,7 +789,7 @@ async function openLb(tab){
 $("lbTabs").addEventListener("click",e=>{const t=e.target.closest("button[data-t]");if(t)openLb(t.dataset.t)});
 
 // ===== Többjátékos =====
-const TURN=30000,MAXP=10;
+const TURN=30000,MAXP=10,VER="2026-12-24b";
 const PCOL=["#ff5c8a","#ffd23f","#3ee6c4","#9b7bff","#ff9a3c","#7fd1ff","#b6f36a","#ff8fd8","#f6f1dc","#5cff9d"];
 const P={mode:null,peer:null,conns:new Map(),conn:null,me:null,st:null,timer:null,seen:0,local:[],typ:null,look:0,lastTurn:null};
 const partyView=v=>["pMenu","pLobby","pPlay","pOver"].forEach(s=>$(s).classList.toggle("hide",s!==v));
@@ -894,7 +896,7 @@ $("pJoin").addEventListener("click",async()=>{
 });
 function clientMsg(d){
   if(!d||typeof d!=="object")return;
-  if(d.t==="state"){P.st=d.s;P.st.dl=Date.now()+d.s.left;renderParty()}
+  if(d.t==="state"){P.st=d.s;P.st.dl=Date.now()+d.s.left;P.verBad=d.s.ver!==VER;renderParty()}
   else if(d.t==="nope"){partyNope(String(d.msg||""))}
   else if(d.t==="typ"){P.typ={id:d.id,text:String(d.text||"").slice(0,60),kind:d.kind,msg:d.msg};setBub()}
   else if(d.t==="full"){menuMsg("A szoba megtelt.")}
@@ -950,8 +952,11 @@ function checkWin(){
 }
 function pickPartyQ(){
   const st=P.st;
-  let pool=Q.map((_,i)=>i).filter(i=>!Q[i].np&&Q[i].d<=2&&IDX[i].list.length>=60);
-  const fresh=pool.filter(i=>!st.asked.includes(i));if(fresh.length)pool=fresh;else st.asked=[];
+  const lvl=Math.min(3,1+Math.floor((st.round||0)/5)); // 5 kérdésenként nehezebb
+  const ok=i=>!Q[i].np&&IDX[i].list.length>=30&&!st.asked.includes(i);
+  let pool=Q.map((_,i)=>i).filter(i=>ok(i)&&Q[i].d===lvl);
+  if(!pool.length)pool=Q.map((_,i)=>i).filter(i=>ok(i)&&Q[i].d<=lvl);
+  if(!pool.length){st.asked=[];pool=Q.map((_,i)=>i).filter(i=>!Q[i].np&&IDX[i].list.length>=30)}
   st.qi=pool[Math.floor(Math.random()*pool.length)];
   st.asked.push(st.qi);st.used=[];st.round=(st.round||0)+1;
   st.qr=st.rset>0?st.rset:1+Math.floor(Math.random()*3); // ennyi körig tart a kérdés
@@ -971,7 +976,7 @@ function sendNope(pid,msg){
 }
 function broadcast(){
   const st=P.st;
-  if(P.mode==="host"){const s=Object.assign({},st,{left:st.checking?st.paused:Math.max(0,st.dl-Date.now())});for(const c of P.conns.values()){try{c.send({t:"state",s})}catch(e){}}}
+  if(P.mode==="host"){const s=Object.assign({},st,{ver:VER,left:st.checking?st.paused:Math.max(0,st.dl-Date.now())});for(const c of P.conns.values()){try{c.send({t:"state",s})}catch(e){}}}
   renderParty();
 }
 
@@ -984,7 +989,7 @@ function renderLobby(){
   $("pStart").classList.toggle("hide",!isHost);
   $("pRoundsWrap").classList.toggle("hide",!isHost);
   $("pStart").disabled=st.players.length<2;
-  $("pLobbyMsg").textContent=isHost?(st.players.length<2?"Várjuk a többieket…":`${st.players.length} játékos, indulhat!`):"Várjuk, hogy a házigazda elindítsa a kört…";
+  $("pLobbyMsg").textContent=P.verBad?"⚠ A házigazdánál más verzió fut. Mindenki frissítse az oldalt!":isHost?(st.players.length<2?"Várjuk a többieket…":`${st.players.length} játékos, indulhat!`):"Várjuk, hogy a házigazda elindítsa a kört…";
 }
 function renderParty(){
   const st=P.st;if(!st)return;
@@ -1000,7 +1005,8 @@ function renderParty(){
   }
   partyView("pPlay");
   if(P.lastQ!==st.qi){const first=P.lastQ==null;P.lastQ=st.qi;if(!first&&st.round>1)setTimeout(()=>banner("Új kérdés!",`${st.round}. kérdés`,"#3ee6c4",1300,false),st.last&&st.last.kind!=="ok"?1300:900)}
-  $("pQ").textContent=`${st.round||1}. kérdés – `+Q[st.qi].q;
+  const lv=["","Könnyű","Közepes","Nehéz"][Math.min(3,1+Math.floor(((st.round||1)-1)/5))];
+  $("pQ").textContent=`${st.round||1}. kérdés (${lv}) – `+Q[st.qi].q;
   const n=st.players.length,ring=$("pRing");
   ring.querySelectorAll(".seat").forEach(s=>s.remove());
   if(P.lastTurn!==st.turn+":"+(st.last?st.last.seq:0)){P.lastTurn=st.turn+":"+(st.last?st.last.seq:0);P.typ=null}
@@ -1022,7 +1028,7 @@ function renderParty(){
   $("pIn").disabled=!mine;document.querySelectorAll("#pForm button").forEach(b=>b.disabled=!mine);
   if(mine&&document.activeElement!==$("pIn")){$("pIn").value="";$("pIn").focus()}
   $("pUsed").innerHTML=st.used.length?`Elhangzott (${st.used.length}): <b>${st.used.map(esc).join(", ")}</b>`:"Még senki nem válaszolt.";
-  $("pMsg").textContent="";
+  $("pMsg").textContent=P.verBad?"⚠ A házigazdánál más verzió fut – mindenki frissítse az oldalt!":"";
   clearInterval(P.uiTimer);P.uiTimer=setInterval(tickParty,100);tickParty();
 }
 function tickParty(){
