@@ -229,6 +229,8 @@ form input{flex:1 1 240px}
 .pcard h3{font-size:24px}
 .pcard p{margin:0;font-size:16px;color:var(--mute)}
 .pcard input{width:100%}
+.rsel{font-size:17px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.rsel select{font:inherit;font-size:17px;background:#0b0f1c;color:var(--ink);border:3px solid #000;box-shadow:3px 3px 0 #000;padding:4px 8px}
 .code{font-size:56px;letter-spacing:8px;color:var(--gold);text-shadow:4px 4px 0 #000}
 .plist{display:flex;flex-wrap:wrap;gap:8px}
 .plist span{padding:4px 10px;border:3px solid #000;font-size:17px;display:inline-flex;gap:8px;align-items:center}
@@ -270,7 +272,7 @@ form input{flex:1 1 240px}
 <main id="party" class="hide">
   <section id="pMenu">
     <h2>Többjátékos kör</h2>
-    <p class="mute" style="max-width:60ch">Mindenki ugyanarra a kérdésre válaszol, sorban körbe. Egy válasz csak egyszer hangozhat el. Egy kérdés addig megy, amíg valaki el nem veszít egy szívet, vagy le nem megy 1–3 kör (hogy pontosan hány, azt senki sem tudja). Mindenkinek 3 élete van: akinek 30 másodperc alatt nincs új jó válasza (vagy feladja), az veszít egy szívet, és aki mindet elveszíti, kiesik. Az utolsó játékos nyer.</p>
+    <p class="mute" style="max-width:60ch">Mindenki ugyanarra a kérdésre válaszol, sorban körbe. Egy válasz csak egyszer hangozhat el. Egy kérdés addig megy, amíg valaki el nem veszít egy szívet, vagy le nem megy a beállított számú kör (1, 2, 3, vagy véletlenszerűen 1–3). Mindenkinek 3 élete van: akinek 30 másodperc alatt nincs új jó válasza (vagy feladja), az veszít egy szívet, és aki mindet elveszíti, kiesik. Az utolsó játékos nyer.</p>
     <div class="pgrid">
       <div class="pcard px">
         <h3>Szoba nyitása</h3>
@@ -291,6 +293,7 @@ form input{flex:1 1 240px}
         <input id="pLocalName" maxlength="14" placeholder="Játékos neve" aria-label="Játékos neve">
         <button id="pAddLocal">Hozzáadás</button>
         <div class="plist" id="pLocalList"></div>
+        <label class="rsel">Körök kérdésenként: <select id="pRoundsL"><option value="0">Véletlen (1–3)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
         <button class="teal" id="pLocalStart">Indítás</button>
       </div>
     </div>
@@ -302,6 +305,7 @@ form input{flex:1 1 240px}
     <p class="mute">Szobakód — mondd el a többieknek:</p>
     <div class="code" id="pCodeShow">····</div>
     <div class="plist" id="pLobbyList" style="justify-content:center;margin:16px 0"></div>
+    <div id="pRoundsWrap" style="margin-bottom:12px"><label class="rsel">Körök kérdésenként: <select id="pRoundsH"><option value="0">Véletlen (1–3)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label></div>
     <button class="pink" id="pStart">Kör indítása</button>
     <p class="mute" id="pLobbyMsg"></p>
   </section>
@@ -787,6 +791,7 @@ const TURN=30000,MAXP=10;
 const PCOL=["#ff5c8a","#ffd23f","#3ee6c4","#9b7bff","#ff9a3c","#7fd1ff","#b6f36a","#ff8fd8","#f6f1dc","#5cff9d"];
 const P={mode:null,peer:null,conns:new Map(),conn:null,me:null,st:null,timer:null,seen:0,local:[],typ:null,look:0,lastTurn:null};
 const partyView=v=>["pMenu","pLobby","pPlay","pOver"].forEach(s=>$(s).classList.toggle("hide",s!==v));
+{const r=LS.get("krillio:rounds","0");["pRoundsL","pRoundsH"].forEach(i=>{const e=$(i);if(e)e.value=String(r)})}
 function openParty(){
   show("party");
   if(!P.mode){partyView("pMenu");renderLocalList();const n=LS.get("krillio:name","");$("pNameHost").value=n;$("pNameJoin").value=n}
@@ -898,6 +903,8 @@ function clientMsg(d){
 // játékmenet (host vagy helyi)
 function hostStart(){
   const st=P.st;
+  st.rset=+((P.mode==="local"?$("pRoundsL"):$("pRoundsH")).value)||0;
+  try{localStorage.setItem("krillio:rounds",String(st.rset))}catch(e){}
   st.asked=[];st.round=0;
   pickPartyQ();
   st.last=null;st.winner=null;st.phase="play";
@@ -947,7 +954,7 @@ function pickPartyQ(){
   const fresh=pool.filter(i=>!st.asked.includes(i));if(fresh.length)pool=fresh;else st.asked=[];
   st.qi=pool[Math.floor(Math.random()*pool.length)];
   st.asked.push(st.qi);st.used=[];st.round=(st.round||0)+1;
-  st.qr=1+Math.floor(Math.random()*3); // ennyi körig tart a kérdés (titkos)
+  st.qr=st.rset>0?st.rset:1+Math.floor(Math.random()*3); // ennyi körig tart a kérdés
 }
 function nextTurn(fail){
   const st=P.st,n=st.players.length;let i=st.turn;
@@ -975,6 +982,7 @@ function renderLobby(){
   $("pLobbyList").innerHTML=st.players.map(p=>`<span style="background:${p.c};color:#0b0b14">${esc(p.name)}${p.id===P.me?" (te)":""}</span>`).join("");
   const isHost=P.mode==="host";
   $("pStart").classList.toggle("hide",!isHost);
+  $("pRoundsWrap").classList.toggle("hide",!isHost);
   $("pStart").disabled=st.players.length<2;
   $("pLobbyMsg").textContent=isHost?(st.players.length<2?"Várjuk a többieket…":`${st.players.length} játékos, indulhat!`):"Várjuk, hogy a házigazda elindítsa a kört…";
 }
