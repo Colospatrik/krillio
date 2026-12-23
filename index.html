@@ -261,6 +261,11 @@ form input{flex:1 1 240px}
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;text-align:center}
 .center img{width:58%;transition:transform .25s steps(3)}
 .center b{display:block;font-size:30px}
+.pstat{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.pstat span{border:3px solid #000;box-shadow:3px 3px 0 #000;padding:3px 10px;font-size:17px;background:#0b0f1c}
+.pstat .lv{color:#0b0b14}
+.pstat .me{color:#ff5c8a;letter-spacing:2px}
+.pstat .me i{font-style:normal;color:#ffffff30}
 .pq{text-align:center;font-size:clamp(24px,4vw,36px);text-shadow:3px 3px 0 #000;margin-top:6px}
 .turn{text-align:center;font-size:20px;margin-top:6px}
 .used{margin-top:14px;font-size:16px;color:var(--mute);text-align:center}
@@ -298,7 +303,7 @@ form input{flex:1 1 240px}
       </div>
     </div>
     <div class="msg" id="pMenuMsg"></div>
-    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24c – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
+    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24d – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
   </section>
 
   <section id="pLobby" class="hide" style="text-align:center">
@@ -312,6 +317,7 @@ form input{flex:1 1 240px}
   </section>
 
   <section id="pPlay" class="hide">
+    <div class="pstat" id="pStat"></div>
     <div class="pq" id="pQ"></div>
     <div class="ring" id="pRing">
       <div class="center"><img class="puff pix" id="pPuff" alt=""><b id="pT">30</b></div>
@@ -379,21 +385,23 @@ form input{flex:1 1 240px}
 </div>
 <div id="fx" aria-hidden="true"></div>
 
-<script src="kerdesek1.js?v=2026-12-24c"></script>
-<script src="kerdesek2.js?v=2026-12-24c"></script>
-<script src="kerdesek3.js?v=2026-12-24c"></script>
-<script src="kerdesek4.js?v=2026-12-24c"></script>
-<script src="kerdesek5.js?v=2026-12-24c"></script>
-<script src="kerdesek6.js?v=2026-12-24c"></script>
-<script src="kerdesek7.js?v=2026-12-24c"></script>
-<script src="kerdesek8.js?v=2026-12-24c"></script>
-<script src="kerdesek9.js?v=2026-12-24c"></script>
-<script src="kerdesek10.js?v=2026-12-24c"></script>
-<script src="kerdesek11.js?v=2026-12-24c"></script>
-<script src="kerdesek12.js?v=2026-12-24c"></script>
-<script src="kerdesek13.js?v=2026-12-24c"></script>
-<script src="kerdesek14.js?v=2026-12-24c"></script>
-<script src="kerdesek15.js?v=2026-12-24c"></script>
+<script src="kerdesek1.js?v=2026-12-24d"></script>
+<script src="kerdesek2.js?v=2026-12-24d"></script>
+<script src="kerdesek3.js?v=2026-12-24d"></script>
+<script src="kerdesek4.js?v=2026-12-24d"></script>
+<script src="kerdesek5.js?v=2026-12-24d"></script>
+<script src="kerdesek6.js?v=2026-12-24d"></script>
+<script src="kerdesek7.js?v=2026-12-24d"></script>
+<script src="kerdesek8.js?v=2026-12-24d"></script>
+<script src="kerdesek9.js?v=2026-12-24d"></script>
+<script src="kerdesek10.js?v=2026-12-24d"></script>
+<script src="kerdesek11.js?v=2026-12-24d"></script>
+<script src="kerdesek12.js?v=2026-12-24d"></script>
+<script src="kerdesek13.js?v=2026-12-24d"></script>
+<script src="kerdesek14.js?v=2026-12-24d"></script>
+<script src="kerdesek15.js?v=2026-12-24d"></script>
+<script src="kerdesek16.js?v=2026-12-24d"></script>
+<script src="kerdesek17.js?v=2026-12-24d"></script>
 <script>
 {
 // ===== Beállítás =====
@@ -789,7 +797,7 @@ async function openLb(tab){
 $("lbTabs").addEventListener("click",e=>{const t=e.target.closest("button[data-t]");if(t)openLb(t.dataset.t)});
 
 // ===== Többjátékos =====
-const TURN=30000,MAXP=10,VER="2026-12-24c";
+const TURN=30000,MAXP=10,VER="2026-12-24d";
 const PCOL=["#ff5c8a","#ffd23f","#3ee6c4","#9b7bff","#ff9a3c","#7fd1ff","#b6f36a","#ff8fd8","#f6f1dc","#5cff9d"];
 const P={mode:null,peer:null,conns:new Map(),conn:null,me:null,st:null,timer:null,seen:0,local:[],typ:null,look:0,lastTurn:null};
 const partyView=v=>["pMenu","pLobby","pPlay","pOver"].forEach(s=>$(s).classList.toggle("hide",s!==v));
@@ -1007,8 +1015,12 @@ function renderParty(){
   }
   partyView("pPlay");
   if(P.lastQ!==st.qi){const first=P.lastQ==null;P.lastQ=st.qi;if(!first&&st.round>1)setTimeout(()=>banner("Új kérdés!",`${st.round}. kérdés`,"#3ee6c4",1300,false),st.last&&st.last.kind!=="ok"?1300:900)}
-  const lv=["","Könnyű","Közepes","Nehéz"][Math.min(3,1+Math.floor(((st.round||1)-1)/5))];
-  $("pQ").textContent=`${st.round||1}. kérdés (${lv}) – `+Q[st.qi].q;
+  const li=Math.min(3,1+Math.floor(((st.round||1)-1)/5));
+  $("pQ").textContent=`${st.round||1}. kérdés (${DN[li]}) – `+Q[st.qi].q;
+  const meP=P.mode==="local"?st.players[st.turn]:st.players.find(p=>p.id===P.me);
+  const hl=meP&&meP.alive?(meP.lives??LIVES):0;
+  $("pStat").innerHTML=`<span class="lv" style="background:${DC[li]}">${DN[li]}</span><span>${Math.round((st.tl||TURN)/1000)} mp / válasz</span>`+
+    (meP?`<span class="me">${P.mode==="local"?esc(meP.name)+": ":"Életed: "}${"♥".repeat(hl)}<i>${"♥".repeat(LIVES-hl)}</i></span>`:"");
   const n=st.players.length,ring=$("pRing");
   ring.querySelectorAll(".seat").forEach(s=>s.remove());
   if(P.lastTurn!==st.turn+":"+(st.last?st.last.seq:0)){P.lastTurn=st.turn+":"+(st.last?st.last.seq:0);P.typ=null}
