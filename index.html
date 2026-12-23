@@ -391,7 +391,7 @@ form input{flex:1 1 240px}
 // ===== Beállítás =====
 // A Krillió szerver (Cloudflare Worker) címe, pl. "https://krillio.valami.workers.dev".
 // Ez adja az AI-ellenőrzést és a közös ranglistát. Üresen hagyva: nincs AI, a ranglista helyi.
-const CFG={API_URL:""};
+const CFG={API_URL:"https://krillio.totpatcreeper.workers.dev"};
 const API=()=>CFG.API_URL.replace(/\/$/,"");
 const SEC=30,RUN=5,LIVES=3;
 const PTS=[10,30,60,85,100];
