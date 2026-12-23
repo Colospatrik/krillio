@@ -235,14 +235,27 @@ form input{flex:1 1 240px}
 .plist button{min-height:28px;padding:0 6px;border-width:2px;box-shadow:none;font-size:14px}
 .ring{position:relative;width:min(100%,560px);aspect-ratio:1/1;margin:10px auto}
 .seat{position:absolute;transform:translate(-50%,-50%);text-align:center;width:120px}
-.seat .av{width:56px;height:56px;margin:0 auto 4px;border:4px solid #000;display:grid;place-items:center;font-size:24px;font-weight:700;color:#0b0b14;box-shadow:4px 4px 0 #000}
+.seat .kr{display:block;width:72px;margin:0 auto 2px;image-rendering:pixelated}
+.seat .kr.flip{transform:scaleX(-1)}
 .seat .nm{font-size:16px;text-shadow:2px 2px 0 #000;overflow-wrap:anywhere}
 .seat .sc{font-size:13px;color:var(--mute)}
-.seat.cur .av{outline:4px solid var(--gold);outline-offset:3px;animation:bob 1s steps(2) infinite}
-.seat.out{opacity:.35}
-.seat.out .av::after{content:"✕";position:absolute;font-size:40px;color:#ff3355}
+.seat.cur{z-index:2}
+.seat.cur .kw{animation:bob 1s steps(2) infinite}
+.seat.cur .kr{filter:drop-shadow(2px 0 0 #ffd23f) drop-shadow(-2px 0 0 #ffd23f) drop-shadow(0 2px 0 #ffd23f) drop-shadow(0 -2px 0 #ffd23f)}
+.seat.cur .kw::before{content:"▼";display:block;color:var(--gold);font-size:18px;line-height:1;text-shadow:2px 2px 0 #000}
+.seat.cur .nm{color:var(--gold)}
+.seat.out{opacity:.4}
+.seat.out .kr{transform:rotate(180deg);filter:grayscale(1)}
+.seat.out .kr.flip{transform:rotate(180deg) scaleX(-1)}
+.say{position:absolute;left:50%;transform:translateX(-50%);background:#f6f1dc;color:#0b0b14;border:3px solid #000;box-shadow:3px 3px 0 #000;padding:2px 10px;font-size:18px;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none}
+.say:empty{display:none}
+.say.up{bottom:100%;margin-bottom:6px}
+.say.dn{top:100%;margin-top:6px}
+.say.bad{background:#ff5c8a}
+.say.good{background:#3ee6c4}
+.say.think{color:#5a5a6e}
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;text-align:center}
-.center img{width:58%;transition:transform .2s steps(2)}
+.center img{width:58%;transition:transform .25s steps(3)}
 .center b{display:block;font-size:30px}
 .pq{text-align:center;font-size:clamp(24px,4vw,36px);text-shadow:3px 3px 0 #000;margin-top:6px}
 .turn{text-align:center;font-size:20px;margin-top:6px}
@@ -469,6 +482,9 @@ const PUFF=sprite([
 ".ywwwwwwwwy.",
 "..yyyyyyyy..",
 "....s..s...."],{s:"#c98a00",y:"#e5a800",Y:"#ffd84a",w:"#fff2b3",k:"#0b0f1c",t:"#e5a800"},6);
+const KROWS=["...........ww...","..........w..w..","..ppppppppp...w.",".pPPPPPPPPpp....","pPPPPPPPPPPkp...","pPPpPPpPPPPPp...",".pPPPPPPPPPpp....".slice(0,16),"p.ppppppppp.....","...l.l.l.l......","..l.l.l.l......."];
+const shade=(h,f)=>{const n=parseInt(h.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(f<0?v*(1+f):v+(255-v)*f));return"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("")};
+const KC={};const krillOf=c=>KC[c]||(KC[c]=sprite(KROWS,{p:shade(c,-.45),P:c,k:"#0b0f1c",w:shade(c,.55),l:shade(c,.3)},5));
 document.querySelectorAll("img.krill").forEach(i=>i.src=KRILL);
 document.querySelectorAll("img.puff").forEach(i=>i.src=PUFF);
 
@@ -767,7 +783,7 @@ $("lbTabs").addEventListener("click",e=>{const t=e.target.closest("button[data-t
 // ===== Többjátékos =====
 const TURN=30000,MAXP=10;
 const PCOL=["#ff5c8a","#ffd23f","#3ee6c4","#9b7bff","#ff9a3c","#7fd1ff","#b6f36a","#ff8fd8","#f6f1dc","#5cff9d"];
-const P={mode:null,peer:null,conns:new Map(),conn:null,me:null,st:null,timer:null,seen:0,local:[]};
+const P={mode:null,peer:null,conns:new Map(),conn:null,me:null,st:null,timer:null,seen:0,local:[],typ:null,look:0,lastTurn:null};
 const partyView=v=>["pMenu","pLobby","pPlay","pOver"].forEach(s=>$(s).classList.toggle("hide",s!==v));
 function openParty(){
   show("party");
@@ -833,6 +849,11 @@ function hostMsg(conn,d){
     broadcast();
   }else if(d.t==="ans"){hostAnswer(conn.peer,String(d.text||"").slice(0,60))}
   else if(d.t==="give"){hostGive(conn.peer)}
+  else if(d.t==="typ"){const cur=st.players[st.turn];if(st.phase==="play"&&cur&&cur.id===conn.peer)relayTyp({id:conn.peer,text:String(d.text||"").slice(0,60)})}
+}
+function relayTyp(t){
+  P.typ=t;setBub();
+  if(P.mode==="host")for(const c of P.conns.values()){try{c.send({t:"typ",...t})}catch(e){}}
 }
 function dropPlayer(id){
   const st=P.st;if(!st)return;
@@ -868,6 +889,7 @@ function clientMsg(d){
   if(!d||typeof d!=="object")return;
   if(d.t==="state"){P.st=d.s;P.st.dl=Date.now()+d.s.left;renderParty()}
   else if(d.t==="nope"){partyNope(String(d.msg||""))}
+  else if(d.t==="typ"){P.typ={id:d.id,text:String(d.text||"").slice(0,60),kind:d.kind,msg:d.msg};setBub()}
   else if(d.t==="full"){menuMsg("A szoba megtelt.")}
 }
 
@@ -919,7 +941,11 @@ function nextTurn(){
   for(let k=0;k<n;k++){i=(i+1)%n;if(st.players[i].alive)break}
   st.turn=i;st.dl=Date.now()+TURN;broadcast();
 }
-function sendNope(pid,msg){if(P.mode==="local"||pid===P.me)partyNope(msg);else P.conns.get(pid)?.send({t:"nope",msg})}
+function sendNope(pid,msg){
+  const tried=P.typ&&P.typ.id===pid?P.typ.text:"";
+  relayTyp({id:pid,text:tried||"?",kind:"bad",msg});
+  if(P.mode==="local"||pid===P.me)partyNope(msg);else P.conns.get(pid)?.send({t:"nope",msg});
+}
 function broadcast(){
   const st=P.st;
   if(P.mode==="host"){const s=Object.assign({},st,{left:st.checking?st.paused:Math.max(0,st.dl-Date.now())});for(const c of P.conns.values()){try{c.send({t:"state",s})}catch(e){}}}
@@ -952,15 +978,19 @@ function renderParty(){
   $("pQ").textContent=Q[st.qi].q;
   const n=st.players.length,ring=$("pRing");
   ring.querySelectorAll(".seat").forEach(s=>s.remove());
+  if(P.lastTurn!==st.turn+":"+(st.last?st.last.seq:0)){P.lastTurn=st.turn+":"+(st.last?st.last.seq:0);P.typ=null}
   st.players.forEach((p,i)=>{
     const a=-Math.PI/2+i*2*Math.PI/n,x=50+42*Math.cos(a),y=50+42*Math.sin(a);
+    if(i===st.turn)P.look=a;
     const d=document.createElement("div");
     d.className="seat"+(i===st.turn?" cur":"")+(p.alive?"":" out");
+    d.dataset.id=p.id;
     d.style.left=x+"%";d.style.top=y+"%";
-    d.innerHTML=`<div class="av" style="background:${p.c}">${esc(p.name.slice(0,1).toUpperCase())}</div><div class="nm"></div><div class="sc">${fmt(p.score)} m</div>`;
+    d.innerHTML=`<div class="say ${y<50?"dn":"up"}"></div><div class="kw"><img class="kr pix${Math.cos(a)>0.01?" flip":""}" alt="" src="${krillOf(p.c)}"></div><div class="nm"></div><div class="sc">${fmt(p.score)} m</div>`;
     d.querySelector(".nm").textContent=p.name+(p.id===P.me?" (te)":"");
     ring.appendChild(d);
   });
+  setBub();
   const cur=st.players[st.turn];
   const mine=!st.checking&&(P.mode==="local"||(cur&&cur.id===P.me));
   $("pTurn").innerHTML=cur?(P.mode==="local"?`<b style="color:${cur.c}">${esc(cur.name)}</b> következik!`:mine?`<b style="color:var(--gold)">Te jössz!</b>`:`<b style="color:${cur.c}">${esc(cur.name)}</b> gondolkodik…`):"";
@@ -975,8 +1005,35 @@ function tickParty(){
   if(st.checking){$("pMsg").textContent=`„${st.checking}” – az AI utánanéz… (az óra áll)`;return}
   const left=Math.max(0,st.dl-Date.now()),s=Math.ceil(left/1000);
   if($("pT").textContent!=String(s)){$("pT").textContent=s;if(s<=5&&s>0)SFX.tick()}
-  $("pPuff").style.transform=`scale(${(1+(1-left/TURN)*.9).toFixed(2)})`;
+  puffLook(1+(1-left/TURN)*.9);
 }
+function puffLook(sc){
+  const a=P.look||0,f=Math.cos(a)<-0.01,r=f?a-Math.PI:a,dx=Math.cos(a)*30,dy=Math.sin(a)*30;
+  $("pPuff").style.transform=`translate(${dx.toFixed(1)}%,${dy.toFixed(1)}%) rotate(${r.toFixed(3)}rad) scaleX(${f?-1:1}) scale(${sc.toFixed(2)})`;
+}
+function setBub(){
+  const st=P.st;if(!st||st.phase!=="play")return;
+  const cur=st.players[st.turn];
+  document.querySelectorAll("#pRing .seat").forEach(seat=>{
+    const b=seat.querySelector(".say");if(!b)return;
+    const t=P.typ&&P.typ.id===seat.dataset.id?P.typ:null;
+    const isCur=cur&&seat.dataset.id===cur.id;
+    b.className="say "+(b.classList.contains("dn")?"dn":"up");
+    if(t&&t.kind==="bad"){b.classList.add("bad");b.textContent="✗ "+t.text;b.title=t.msg||""}
+    else if(t&&t.text){b.textContent=t.text+"▌"}
+    else if(isCur&&!st.checking){b.classList.add("think");b.textContent="…"}
+    else if(isCur&&st.checking){b.classList.add("think");b.textContent=st.checking+" ⌛"}
+    else b.textContent="";
+  });
+}
+let typT=0;
+$("pIn").addEventListener("input",()=>{
+  const st=P.st;if(!st||st.phase!=="play")return;
+  const cur=st.players[st.turn];if(!cur)return;
+  const text=$("pIn").value.slice(0,60);
+  if(P.mode==="client"){clearTimeout(typT);typT=setTimeout(()=>{try{P.conn.send({t:"typ",text})}catch(e){}},80)}
+  else relayTyp({id:P.mode==="local"?cur.id:P.me,text});
+});
 function partyNope(msg){
   const f=$("pForm");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");
   $("pMsg").textContent=msg;SFX.no();$("pIn").select();
