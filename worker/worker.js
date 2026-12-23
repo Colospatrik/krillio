@@ -99,14 +99,28 @@ Csak egyetlen JSON-objektumot adj vissza, mást semmit:
     try { out = JSON.parse(m[0]); out.model = model; break; } catch (e) { lastErr = model + ": rossz JSON"; }
   }
   if (!out && env.AI) {
+    const errs = [];
+    const schema = { type: "object", properties: { valid: { type: "boolean" }, name: { type: "string" }, tier: { type: "integer" }, reason: { type: "string" } }, required: ["valid", "name", "tier", "reason"] };
+    const pick = (r, model) => {
+      const v = r && (r.response ?? r.result?.response ?? r.choices?.[0]?.message?.content);
+      if (v && typeof v === "object") { const o = Object.assign({}, v); o.model = model; return o; }
+      return parse(v, model);
+    };
     for (const model of CF_MODELS) {
-      try {
-        const r = await env.AI.run(model, { messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: 300, temperature: 0 });
-        out = parse(r && (r.response ?? r.result?.response), model);
-        if (out) break;
-        lastErr = model + ": nincs JSON";
-      } catch (e) { lastErr = model + ": " + String(e && e.message || e).slice(0, 80); }
+      for (const json of [true, false]) {
+        try {
+          const req = { messages: [{ role: "system", content: system + "\nVálaszolj KIZÁRÓLAG egyetlen JSON objektummal, semmi mással." }, { role: "user", content: user }], max_tokens: 400, temperature: 0 };
+          if (json) req.response_format = { type: "json_schema", json_schema: schema };
+          const r = await env.AI.run(model, req);
+          out = pick(r, model);
+          if (out && typeof out.valid === "boolean") break;
+          out = null;
+          errs.push(model.split("/").pop() + (json ? "/json" : "") + ": " + String(JSON.stringify(r)).slice(0, 60));
+        } catch (e) { errs.push(model.split("/").pop() + (json ? "/json" : "") + ": " + String(e && e.message || e).slice(0, 60)); }
+      }
+      if (out) break;
     }
+    if (!out) lastErr = errs.join(" | ");
   }
   if (!out) return { error: "Az AI most nem érhető el. (" + lastErr + ")" };
 
