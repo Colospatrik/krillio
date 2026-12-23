@@ -896,10 +896,11 @@ function clientMsg(d){
 // játékmenet (host vagy helyi)
 function hostStart(){
   const st=P.st;
-  const pool=Q.map((_,i)=>i).filter(i=>!Q[i].np&&Q[i].d<=2&&IDX[i].list.length>=60);
-  st.qi=pool[Math.floor(Math.random()*pool.length)];
-  st.used=[];st.last=null;st.winner=null;st.phase="play";
+  st.asked=[];st.round=0;
+  pickPartyQ();
+  st.last=null;st.winner=null;st.phase="play";
   st.players.forEach(p=>p.alive=true);
+  st.rq=st.players.length;
   st.turn=Math.floor(Math.random()*st.players.length);
   st.dl=Date.now()+TURN;
   clearInterval(P.timer);P.timer=setInterval(()=>{if(P.st.phase==="play"&&!P.st.checking&&Date.now()>P.st.dl)eliminate()},200);
@@ -936,8 +937,17 @@ function checkWin(){
   if(alive.length<=1){st.phase="over";st.winner=alive[0]?alive[0].name:null;clearInterval(P.timer);broadcast();return true}
   return false;
 }
+function pickPartyQ(){
+  const st=P.st;
+  let pool=Q.map((_,i)=>i).filter(i=>!Q[i].np&&Q[i].d<=2&&IDX[i].list.length>=60);
+  const fresh=pool.filter(i=>!st.asked.includes(i));if(fresh.length)pool=fresh;else st.asked=[];
+  st.qi=pool[Math.floor(Math.random()*pool.length)];
+  st.asked.push(st.qi);st.used=[];st.round=(st.round||0)+1;
+}
 function nextTurn(){
   const st=P.st,n=st.players.length;let i=st.turn;
+  st.rq=Math.min((st.rq||0)-1,st.players.filter(p=>p.alive).length);
+  if(st.rq<=0){pickPartyQ();st.rq=st.players.filter(p=>p.alive).length}
   for(let k=0;k<n;k++){i=(i+1)%n;if(st.players[i].alive)break}
   st.turn=i;st.dl=Date.now()+TURN;broadcast();
 }
@@ -975,7 +985,8 @@ function renderParty(){
     partyView("pOver");return;
   }
   partyView("pPlay");
-  $("pQ").textContent=Q[st.qi].q;
+  if(P.lastQ!==st.qi){const first=P.lastQ==null;P.lastQ=st.qi;if(!first&&st.round>1)setTimeout(()=>banner("Új kérdés!",`${st.round}. kör`,"#3ee6c4",1300,false),900)}
+  $("pQ").textContent=`${st.round||1}. kör – `+Q[st.qi].q;
   const n=st.players.length,ring=$("pRing");
   ring.querySelectorAll(".seat").forEach(s=>s.remove());
   if(P.lastTurn!==st.turn+":"+(st.last?st.last.seq:0)){P.lastTurn=st.turn+":"+(st.last?st.last.seq:0);P.typ=null}
@@ -1054,7 +1065,7 @@ $("pLeave").addEventListener("click",()=>{resetParty();openParty()});
 function resetParty(){
   clearInterval(P.timer);clearInterval(P.uiTimer);
   try{P.peer&&P.peer.destroy()}catch(e){}
-  Object.assign(P,{mode:null,peer:null,conn:null,me:null,st:null,seen:0});P.conns=new Map();
+  Object.assign(P,{mode:null,peer:null,conn:null,me:null,st:null,seen:0,lastQ:null});P.conns=new Map();
 }
 
 // ===== Navigáció =====
