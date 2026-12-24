@@ -326,12 +326,13 @@ form input{flex:1 1 240px}
         <input id="pLocalName" maxlength="14" placeholder="Játékos neve" aria-label="Játékos neve">
         <button id="pAddLocal">Hozzáadás</button>
         <div class="plist" id="pLocalList"></div>
+        <label class="rsel" style="margin-bottom:6px"><input type="checkbox" id="pLongL" style="width:22px;height:22px"> Hosszabb idő (40 mp-től, 5 kérdésenként +5 mp)</label>
         <label class="rsel">Körök kérdésenként: <select id="pRoundsL"><option value="0">Véletlen (1–3)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
         <button class="teal" id="pLocalStart">Indítás</button>
       </div>
     </div>
     <div class="msg" id="pMenuMsg"></div>
-    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24i – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
+    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24j – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
   </section>
 
   <section id="pLobby" class="hide" style="text-align:center">
@@ -339,7 +340,7 @@ form input{flex:1 1 240px}
     <p class="mute">Szobakód — mondd el a többieknek:</p>
     <div class="code" id="pCodeShow">····</div>
     <div class="plist" id="pLobbyList" style="justify-content:center;margin:16px 0"></div>
-    <div id="pRoundsWrap" style="margin-bottom:12px"><label class="rsel">Körök kérdésenként: <select id="pRoundsH"><option value="0">Véletlen (1–3)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label></div>
+    <div id="pRoundsWrap" style="margin-bottom:12px"><label class="rsel">Körök kérdésenként: <select id="pRoundsH"><option value="0">Véletlen (1–3)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><label class="rsel" style="margin-top:6px"><input type="checkbox" id="pLongH" style="width:22px;height:22px"> Hosszabb idő (40 mp-től, 5 kérdésenként +5 mp)</label></div>
     <button class="pink" id="pStart">Kör indítása</button>
     <p class="mute" id="pLobbyMsg"></p>
   </section>
@@ -445,23 +446,23 @@ form input{flex:1 1 240px}
 </div>
 <div id="fx" aria-hidden="true"></div>
 
-<script src="kerdesek1.js?v=2026-12-24i"></script>
-<script src="kerdesek2.js?v=2026-12-24i"></script>
-<script src="kerdesek3.js?v=2026-12-24i"></script>
-<script src="kerdesek4.js?v=2026-12-24i"></script>
-<script src="kerdesek5.js?v=2026-12-24i"></script>
-<script src="kerdesek6.js?v=2026-12-24i"></script>
-<script src="kerdesek7.js?v=2026-12-24i"></script>
-<script src="kerdesek8.js?v=2026-12-24i"></script>
-<script src="kerdesek9.js?v=2026-12-24i"></script>
-<script src="kerdesek10.js?v=2026-12-24i"></script>
-<script src="kerdesek11.js?v=2026-12-24i"></script>
-<script src="kerdesek12.js?v=2026-12-24i"></script>
-<script src="kerdesek13.js?v=2026-12-24i"></script>
-<script src="kerdesek14.js?v=2026-12-24i"></script>
-<script src="kerdesek15.js?v=2026-12-24i"></script>
-<script src="kerdesek16.js?v=2026-12-24i"></script>
-<script src="kerdesek17.js?v=2026-12-24i"></script>
+<script src="kerdesek1.js?v=2026-12-24j"></script>
+<script src="kerdesek2.js?v=2026-12-24j"></script>
+<script src="kerdesek3.js?v=2026-12-24j"></script>
+<script src="kerdesek4.js?v=2026-12-24j"></script>
+<script src="kerdesek5.js?v=2026-12-24j"></script>
+<script src="kerdesek6.js?v=2026-12-24j"></script>
+<script src="kerdesek7.js?v=2026-12-24j"></script>
+<script src="kerdesek8.js?v=2026-12-24j"></script>
+<script src="kerdesek9.js?v=2026-12-24j"></script>
+<script src="kerdesek10.js?v=2026-12-24j"></script>
+<script src="kerdesek11.js?v=2026-12-24j"></script>
+<script src="kerdesek12.js?v=2026-12-24j"></script>
+<script src="kerdesek13.js?v=2026-12-24j"></script>
+<script src="kerdesek14.js?v=2026-12-24j"></script>
+<script src="kerdesek15.js?v=2026-12-24j"></script>
+<script src="kerdesek16.js?v=2026-12-24j"></script>
+<script src="kerdesek17.js?v=2026-12-24j"></script>
 <script>
 {
 // ===== Beállítás =====
@@ -919,10 +920,11 @@ async function openLb(tab){
 $("lbTabs").addEventListener("click",e=>{const t=e.target.closest("button[data-t]");if(t)openLb(t.dataset.t)});
 
 // ===== Többjátékos =====
-const TURN=30000,MAXP=10,VER="2026-12-24i";
+const TURN=30000,MAXP=10,VER="2026-12-24j";
 const PCOL=["#ff5c8a","#ffd23f","#3ee6c4","#9b7bff","#ff9a3c","#7fd1ff","#b6f36a","#ff8fd8","#f6f1dc","#5cff9d"];
 const P={mode:null,peer:null,conns:new Map(),conn:null,me:null,st:null,timer:null,seen:0,local:[],typ:null,look:0,lastTurn:null};
 const partyView=v=>["pMenu","pLobby","pPlay","pOver"].forEach(s=>$(s).classList.toggle("hide",s!==v));
+{const lg=LS.get("krillio:long",0)==1;["pLongL","pLongH"].forEach(i=>{const e=$(i);if(e)e.checked=lg})}
 {const r=LS.get("krillio:rounds","0");["pRoundsL","pRoundsH"].forEach(i=>{const e=$(i);if(e)e.value=String(r)})}
 function openParty(){
   show("party");
@@ -1088,6 +1090,8 @@ function clientMsg(d){
 function hostStart(){
   const st=P.st;
   st.rset=+((P.mode==="local"?$("pRoundsL"):$("pRoundsH")).value)||0;
+  st.long=!!(P.mode==="local"?$("pLongL"):$("pLongH")).checked;
+  try{localStorage.setItem("krillio:long",st.long?"1":"0")}catch(e){}
   try{localStorage.setItem("krillio:rounds",String(st.rset))}catch(e){}
   st.asked=[];st.round=0;
   pickPartyQ();
@@ -1148,7 +1152,8 @@ function pickPartyQ(){
   st.qi=pool[Math.floor(Math.random()*pool.length)];
   st.asked.push(st.qi);st.used=[];st.round=(st.round||0)+1;st.fails=0;
   // idő: könnyű 12 mp, közepes 17, nehéz 22 – és szinten belül kérdésenként +1 mp (max. 30)
-  st.tl=1000*Math.min(30,[0,12,17,22][lvl]+Math.min(4,(st.round-1)%5));
+  st.tl=st.long?1000*Math.min(90,40+5*Math.floor((st.round-1)/5)) // hosszabb idő: 40, 45, 50… mp
+               :1000*Math.min(30,[0,12,17,22][lvl]+Math.min(4,(st.round-1)%5));
   st.qr=st.rset>0?st.rset:1+Math.floor(Math.random()*3); // ennyi körig tart a kérdés
 }
 function nextTurn(fail){
