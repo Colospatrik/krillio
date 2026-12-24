@@ -45,6 +45,7 @@ nav button{font-size:16px;padding:4px 12px}
 <header>
   <button class="logo" id="toHome" aria-label="Krillió kezdőlap"><img class="krill pix" alt="">Krillió</button>
   <nav>
+    <button id="navSkins">Skinek</button>
     <button id="navLb">Ranglista</button>
     <button id="navRules">Szabályok</button>
     <button id="navSound" aria-pressed="true">Hang: be</button>
@@ -330,7 +331,7 @@ form input{flex:1 1 240px}
       </div>
     </div>
     <div class="msg" id="pMenuMsg"></div>
-    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24f – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
+    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24g – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
   </section>
 
   <section id="pLobby" class="hide" style="text-align:center">
@@ -382,6 +383,16 @@ form input{flex:1 1 240px}
 .modal{position:fixed;inset:0;background:#020613cc;display:grid;place-items:center;padding:16px;z-index:20}
 .modal>div{max-width:580px;width:100%;max-height:90vh;overflow:auto;padding:22px}
 .modal h3{font-size:30px;margin-bottom:10px}
+.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.sk{border:3px solid #000;box-shadow:3px 3px 0 #000;background:#0b0f1c;padding:8px 4px;text-align:center;cursor:pointer;color:var(--ink);font:inherit;min-height:0}
+.sk img{width:72px;display:block;margin:0 auto 4px;image-rendering:pixelated}
+.sk b{display:block;font-size:15px;font-weight:400}
+.sk small{font-size:12px}
+.sk.lock{cursor:default;opacity:.55}
+.sk.lock img{filter:brightness(0)}
+.sk.on{outline:4px solid var(--gold);outline-offset:2px}
+.skpop{animation:skpop .6s steps(4)}
+@keyframes skpop{0%{transform:scale(.2) rotate(-30deg)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
 .modal ul{padding-left:22px;margin:0 0 14px}
 .modal li{margin:6px 0}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
@@ -400,6 +411,23 @@ form input{flex:1 1 240px}
 .small{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-size:26px;color:var(--mute);animation:up 1s steps(6) forwards;text-shadow:2px 2px 0 #000}
 @keyframes up{to{transform:translate(-50%,-60px);opacity:0}}
 </style>
+<div class="modal hide" id="skins" role="dialog" aria-modal="true" aria-labelledby="skinsH">
+  <div class="px">
+    <h3 id="skinsH">Skinek <small id="skinCount" class="mute" style="font-size:18px"></small></h3>
+    <p class="mute" style="margin:0 0 12px">Minden befejezett meccs után nyersz egy új skint. Kattints egy megszerzettre, hogy felvedd – a többjátékos körben ezt látják rajtad a többiek.</p>
+    <div class="skgrid" id="skinGrid"></div>
+    <div class="btns" style="margin-top:14px"><button class="pink" id="closeSkins">Bezár</button></div>
+  </div>
+</div>
+<div class="modal hide" id="skinWin" role="dialog" aria-modal="true" aria-labelledby="skinWinH">
+  <div class="px" style="text-align:center;max-width:380px">
+    <h3 id="skinWinH" class="rainbow">Új skin!</h3>
+    <img id="skinWinImg" class="pix skpop" alt="" style="width:160px">
+    <div id="skinWinName" style="font-size:30px;margin-top:6px"></div>
+    <div id="skinWinRar" style="font-size:16px;margin:4px 0 14px"></div>
+    <div class="btns" style="justify-content:center"><button class="pink" id="skinWinUse">Felveszem</button><button id="skinWinLater">Később</button></div>
+  </div>
+</div>
 <div class="modal hide" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesH">
   <div class="px">
     <h3 id="rulesH">Hogyan játssz?</h3>
@@ -417,23 +445,23 @@ form input{flex:1 1 240px}
 </div>
 <div id="fx" aria-hidden="true"></div>
 
-<script src="kerdesek1.js?v=2026-12-24f"></script>
-<script src="kerdesek2.js?v=2026-12-24f"></script>
-<script src="kerdesek3.js?v=2026-12-24f"></script>
-<script src="kerdesek4.js?v=2026-12-24f"></script>
-<script src="kerdesek5.js?v=2026-12-24f"></script>
-<script src="kerdesek6.js?v=2026-12-24f"></script>
-<script src="kerdesek7.js?v=2026-12-24f"></script>
-<script src="kerdesek8.js?v=2026-12-24f"></script>
-<script src="kerdesek9.js?v=2026-12-24f"></script>
-<script src="kerdesek10.js?v=2026-12-24f"></script>
-<script src="kerdesek11.js?v=2026-12-24f"></script>
-<script src="kerdesek12.js?v=2026-12-24f"></script>
-<script src="kerdesek13.js?v=2026-12-24f"></script>
-<script src="kerdesek14.js?v=2026-12-24f"></script>
-<script src="kerdesek15.js?v=2026-12-24f"></script>
-<script src="kerdesek16.js?v=2026-12-24f"></script>
-<script src="kerdesek17.js?v=2026-12-24f"></script>
+<script src="kerdesek1.js?v=2026-12-24g"></script>
+<script src="kerdesek2.js?v=2026-12-24g"></script>
+<script src="kerdesek3.js?v=2026-12-24g"></script>
+<script src="kerdesek4.js?v=2026-12-24g"></script>
+<script src="kerdesek5.js?v=2026-12-24g"></script>
+<script src="kerdesek6.js?v=2026-12-24g"></script>
+<script src="kerdesek7.js?v=2026-12-24g"></script>
+<script src="kerdesek8.js?v=2026-12-24g"></script>
+<script src="kerdesek9.js?v=2026-12-24g"></script>
+<script src="kerdesek10.js?v=2026-12-24g"></script>
+<script src="kerdesek11.js?v=2026-12-24g"></script>
+<script src="kerdesek12.js?v=2026-12-24g"></script>
+<script src="kerdesek13.js?v=2026-12-24g"></script>
+<script src="kerdesek14.js?v=2026-12-24g"></script>
+<script src="kerdesek15.js?v=2026-12-24g"></script>
+<script src="kerdesek16.js?v=2026-12-24g"></script>
+<script src="kerdesek17.js?v=2026-12-24g"></script>
 <script>
 {
 // ===== Beállítás =====
@@ -551,7 +579,41 @@ const PUFF=sprite([
 "....s..s...."],{s:"#c98a00",y:"#e5a800",Y:"#ffd84a",w:"#fff2b3",k:"#0b0f1c",t:"#e5a800"},6);
 const KROWS=["...........ww...","..........w..w..","..ppppppppp...w.",".pPPPPPPPPpp....","pPPPPPPPPPPkp...","pPPpPPpPPPPPp...",".pPPPPPPPPPpp....".slice(0,16),"p.ppppppppp.....","...l.l.l.l......","..l.l.l.l......."];
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(f<0?v*(1+f):v+(255-v)*f));return"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("")};
-const KC={};const krillOf=c=>KC[c]||(KC[c]=sprite(KROWS,{p:shade(c,-.45),P:c,k:"#0b0f1c",w:shade(c,.55),l:shade(c,.3)},5));
+// ===== Skinek =====  részek: [x, y, sorok] egy 16×16-os rácson (a krill a 6. sortól kezdődik)
+const SKINS={
+  rendor:{n:"Rendőr",r:0,pal:{b:"#1f3a93",y:"#ffd23f",k:"#111"},parts:[[5,3,["..bbbb..",".bbbbbb.",".bbbybb.","bbbbbbbb","..kkkkkkkk"]]]},
+  pek:{n:"Pék",r:0,pal:{w:"#f6f1dc",g:"#b9b4a4"},parts:[[5,0,[".ww.ww..","wwwwwww.","wwwwwww.",".wwwww..",".wwwww..",".wwwww..",".ggggg..",".wwwww.."]]]},
+  tuzolto:{n:"Tűzoltó",r:0,pal:{r:"#e02020",y:"#ffd23f",d:"#8a0f0f"},parts:[[5,4,["..rrrr..",".rrryrr.","rrrrrrrr","ddddddddd"]]]},
+  muvezeto:{n:"Művezető",r:0,pal:{y:"#ffcc00",d:"#c79a00",w:"#fff"},parts:[[5,4,["..yyyy..",".yydyyy.","yyydyyyy","ddddddddd"]]]},
+  cowboy:{n:"Cowboy",r:0,pal:{b:"#8a5a2b",k:"#3a2412"},parts:[[4,4,["...bbbb...","..bbbbbb..","..bkkkkb..","bbbbbbbbbb"]]]},
+  party:{n:"Bulizó",r:0,pal:{y:"#ffd23f",p:"#ff5c8a",c:"#3ee6c4"},parts:[[5,1,["...y....","...p....","..pcp...","..cpc...",".pcpcp..",".cpcpc..","pcpcpcp."]]]},
+  orvos:{n:"Orvos",r:0,pal:{w:"#f6f1dc",r:"#e02020",s:"#c0c0c0"},parts:[[5,4,[".wwwwww.","wwwrrwww","wwrrrrww","wwwrrwww"]]]},
+  dj:{n:"DJ",r:0,pal:{k:"#3ee6c4",r:"#222"},parts:[[6,5,["..kkkk..",".k....k.","k......k"]],[5,8,["rr"]],[5,9,["rr"]],[12,8,["rr"]],[12,9,["rr"]]]},
+  kaloz:{n:"Kalóz",r:1,pal:{k:"#111",w:"#f6f1dc"},parts:[[5,3,["k......k","kk.kk.kk","kkkwkkkk","kkkkkkkk",".kkkkkk."]],[6,9,["kkkkk"]],[11,10,["kk"]],[11,11,["kk"]]]},
+  viking:{n:"Viking",r:1,pal:{w:"#f6f1dc",s:"#9aa3ad",d:"#5c6670"},parts:[[4,3,["w........w","w........w","ww.ssss.ww",".wssssssw.","..dddddd.."]]]},
+  tudos:{n:"Tudós",r:1,pal:{w:"#f6f1dc",k:"#111"},parts:[[5,5,["w.w.w.w.","wwwwwwww",".wwwwww."]],[10,9,["kkk"]],[10,10,["k.k"]],[10,11,["kkk"]]]},
+  bohoc:{n:"Bohóc",r:1,pal:{r:"#e02020",b:"#3b6bff",g:"#3ee660",y:"#ffd23f"},parts:[[4,5,["r.b.g.y.r.","rbgyrbgyrb","byrgbyrgby"]],[13,10,["rr"]],[13,11,["rr"]]]},
+  detektiv:{n:"Detektív",r:1,pal:{b:"#8a6a3b",c:"#c9a46a"},parts:[[4,4,["...bcbc...","..bcbcbc..",".bcbcbcbc.","bbbbbbbbbb"]]]},
+  buvar:{n:"Búvár",r:1,pal:{o:"#ff9a3c",b:"#3b6bff",g:"#a8e8ff"},parts:[[13,2,["o","o","o","o","o","o","o"]],[9,9,["bbbbb"]],[9,10,["bgggb"]],[9,11,["bbbbb"]]]},
+  ninja:{n:"Nindzsa",r:1,pal:{r:"#e02020",d:"#8a0f0f"},parts:[[2,8,["rrrrrrrrrrr"]],[0,9,["dd"]],[0,10,["d"]]]},
+  varazslo:{n:"Varázsló",r:2,pal:{p:"#6a3bd1",y:"#ffd23f",d:"#3d1f8a"},parts:[[4,0,[".....pp...","....ppp...","....pyp...","...pppp...","...ppppp..","..ppppppp.","..pppyppp.","dddddddddd"]]]},
+  kiraly:{n:"Király",r:2,pal:{g:"#ffd23f",r:"#e02020",d:"#c79a00"},parts:[[5,4,["g.g.g.g.","gggggggg","grgggrgg","dddddddd"]]]},
+  mikulas:{n:"Mikulás",r:2,pal:{r:"#e02020",w:"#ffffff"},parts:[[4,1,["w........","wrr......",".rrrr....","..rrrrr..","..rrrrrr.",".rrrrrrr.","wwwwwwwww"]]]},
+  korona:{n:"Aranykrill",r:2,gold:1,pal:{y:"#fff3a0"},parts:[[11,3,["y.y"]],[12,4,["y"]]]}
+};
+const RAR=[{n:"Gyakori",c:"#3ee6c4",w:60},{n:"Ritka",c:"#9b7bff",w:30},{n:"Legendás",c:"#ffd23f",w:10}];
+const KC={};
+function krillOf(c,skin){
+  const sk=SKINS[skin];if(sk&&sk.gold)c="#ffd23f";
+  const key=c+"|"+(sk?skin:"");if(KC[key])return KC[key];
+  const W=16,H=16,S=5,cv=document.createElement("canvas");cv.width=W*S;cv.height=H*S;const x=cv.getContext("2d");
+  const pal={p:shade(c,-.45),P:c,k:"#0b0f1c",w:shade(c,.55),l:shade(c,.3)};
+  KROWS.forEach((r,y)=>[...r].forEach((ch,i)=>{if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(i*S,(y+6)*S,S,S)}}));
+  if(sk)for(const [x0,y0,rows] of sk.parts)rows.forEach((r,dy)=>[...r].forEach((ch,dx)=>{if(sk.pal[ch]){x.fillStyle=sk.pal[ch];x.fillRect((x0+dx)*S,(y0+dy)*S,S,S)}}));
+  return KC[key]=cv.toDataURL();
+}
+const MYSKINS=()=>LS.get("krillio:skins",[]);
+const mySkin=()=>{const s=LS.get("krillio:skin","");return SKINS[s]&&MYSKINS().includes(s)?s:""};
 document.querySelectorAll("img.krill").forEach(i=>i.src=KRILL);
 document.querySelectorAll("img.puff").forEach(i=>i.src=PUFF);
 
@@ -767,7 +829,7 @@ function nextSolo(){
   const over=S.mode==="endless"?S.lives<=0:S.idx>=RUN;
   if(!over){askSolo();return}
   if(S.mode==="daily"){const all=LS.get("krillio:daily",{});all[S.date]={qs:S.qs,res:S.res,depth:soloDepth(),saved:false};LS.set("krillio:daily",all)}
-  renderEnd();
+  renderEnd();awardSkin();
 }
 function renderEnd(){
   const d=soloDepth(),max=S.mode==="endless"?Math.max(d,1):RUN*1000;
@@ -852,7 +914,7 @@ async function openLb(tab){
 $("lbTabs").addEventListener("click",e=>{const t=e.target.closest("button[data-t]");if(t)openLb(t.dataset.t)});
 
 // ===== Többjátékos =====
-const TURN=30000,MAXP=10,VER="2026-12-24f";
+const TURN=30000,MAXP=10,VER="2026-12-24g";
 const PCOL=["#ff5c8a","#ffd23f","#3ee6c4","#9b7bff","#ff9a3c","#7fd1ff","#b6f36a","#ff8fd8","#f6f1dc","#5cff9d"];
 const P={mode:null,peer:null,conns:new Map(),conn:null,me:null,st:null,timer:null,seen:0,local:[],typ:null,look:0,lastTurn:null};
 const partyView=v=>["pMenu","pLobby","pPlay","pOver"].forEach(s=>$(s).classList.toggle("hide",s!==v));
@@ -901,7 +963,7 @@ $("pHost").addEventListener("click",async()=>{
   peer.on("open",()=>{
     clearTimeout(to);
     P.mode="host";P.me="host";P.st=newState(code);
-    P.st.players=[{id:"host",name,alive:true,score:0,c:PCOL[0]}];
+    P.st.players=[{id:"host",name,alive:true,score:0,c:PCOL[0],skin:mySkin()}];
     menuMsg("");renderLobby();partyView("pLobby");
   });
   peer.on("error",e=>{clearTimeout(to);menuMsg(e.type==="unavailable-id"?"Ütközés a kóddal, próbáld újra.":"Kapcsolati hiba: "+(e.type||"ismeretlen"))});
@@ -917,7 +979,7 @@ function hostMsg(conn,d){
     if(st.players.length>=MAXP){conn.send({t:"full"});return}
     const name=String(d.name||"Játékos").slice(0,14);
     P.conns.set(conn.peer,conn);
-    if(!st.players.find(p=>p.id===conn.peer))st.players.push({id:conn.peer,name,alive:st.phase!=="play",score:0,c:PCOL[st.players.length%10]});
+    if(!st.players.find(p=>p.id===conn.peer))st.players.push({id:conn.peer,name,alive:st.phase!=="play",score:0,c:PCOL[st.players.length%10],skin:SKINS[d.skin]?String(d.skin):""});
     broadcast();
   }else if(d.t==="ans"){hostAnswer(conn.peer,String(d.text||"").slice(0,60))}
   else if(d.t==="give"){hostGive(conn.peer)}
@@ -948,6 +1010,32 @@ $("pEmos").addEventListener("click",ev=>{
   if(P.mode==="client"){try{P.conn.send({t:"emo",e})}catch(x){}}
   else{const id=P.mode==="local"?P.st.players[P.st.turn]?.id:P.me;if(id)relayEmo(id,e)}
 });
+function renderSkins(){
+  const own=MYSKINS(),cur=mySkin(),ids=Object.keys(SKINS);
+  $("skinCount").textContent=`${own.length}/${ids.length}`;
+  const none=`<button class="sk${cur===""?" on":""}" data-s=""><img src="${krillOf("#ff6f8f","")}" alt=""><b>Alap krill</b><small class="mute">mindig megvan</small></button>`;
+  $("skinGrid").innerHTML=none+ids.map(id=>{const k=SKINS[id],o=own.includes(id),r=RAR[k.r];
+    return `<button class="sk${o?"":" lock"}${cur===id?" on":""}" data-s="${id}" ${o?"":"disabled"}><img src="${krillOf("#ff6f8f",id)}" alt=""><b>${o?esc(k.n):"???"}</b><small style="color:${r.c}">${r.n}</small></button>`}).join("");
+}
+function setSkin(id){LS.set("krillio:skin",id);applySkin();if(P.mode==="host"&&P.st){const me=P.st.players.find(p=>p.id===P.me);if(me){me.skin=id;broadcast()}}}
+function applySkin(){const src=krillOf("#ff6f8f",mySkin());document.querySelectorAll("#pOver img.krill").forEach(i=>i.src=src)}
+function awardSkin(){
+  const own=MYSKINS(),left=Object.keys(SKINS).filter(id=>!own.includes(id));if(!left.length)return;
+  let roll=Math.random()*100,r=0;for(;r<2;r++){if(roll<RAR[r].w)break;roll-=RAR[r].w}
+  let pool=left.filter(id=>SKINS[id].r===r);if(!pool.length)pool=left;
+  const id=pool[Math.floor(Math.random()*pool.length)];
+  own.push(id);LS.set("krillio:skins",own);
+  const k=SKINS[id];
+  $("skinWinImg").src=krillOf("#ff6f8f",id);$("skinWinImg").classList.remove("skpop");void $("skinWinImg").offsetWidth;$("skinWinImg").classList.add("skpop");
+  $("skinWinName").textContent=k.n;$("skinWinRar").innerHTML=`<span style="color:${RAR[k.r].c}">${RAR[k.r].n}</span> · ${own.length}/${Object.keys(SKINS).length} megszerezve`;
+  $("skinWin").dataset.s=id;
+  setTimeout(()=>{$("skinWin").classList.remove("hide");try{SFX.t1()}catch(e){}},700);
+}
+$("navSkins").addEventListener("click",()=>{renderSkins();$("skins").classList.remove("hide")});
+$("closeSkins").addEventListener("click",()=>$("skins").classList.add("hide"));
+$("skins").addEventListener("click",e=>{if(e.target.id==="skins")return $("skins").classList.add("hide");const b=e.target.closest(".sk[data-s]");if(b&&!b.disabled){setSkin(b.dataset.s);renderSkins()}});
+$("skinWinUse").addEventListener("click",()=>{setSkin($("skinWin").dataset.s);$("skinWin").classList.add("hide")});
+$("skinWinLater").addEventListener("click",()=>$("skinWin").classList.add("hide"));
 function relayTyp(t){
   P.typ=t;setBub();
   if(P.mode==="host")for(const c of P.conns.values()){try{c.send({t:"typ",...t})}catch(e){}}
@@ -976,7 +1064,7 @@ $("pJoin").addEventListener("click",async()=>{
   const to=setTimeout(()=>{menuMsg("Nem található ilyen szoba.");try{peer.destroy()}catch(e){}},12000);
   peer.on("open",id=>{
     const conn=peer.connect("krillio-hu-"+code,{reliable:true});P.conn=conn;
-    conn.on("open",()=>{clearTimeout(to);P.mode="client";P.me=id;conn.send({t:"join",name});menuMsg("")});
+    conn.on("open",()=>{clearTimeout(to);P.mode="client";P.me=id;conn.send({t:"join",name,skin:mySkin()});menuMsg("")});
     conn.on("data",clientMsg);
     conn.on("close",()=>{if(P.mode==="client"){resetParty();openParty();menuMsg("A szoba bezárult.")}});
   });
@@ -1081,7 +1169,7 @@ function broadcast(){
 function renderLobby(){
   const st=P.st;
   $("pCodeShow").textContent=st.code||"";
-  $("pLobbyList").innerHTML=st.players.map(p=>`<span style="background:${p.c};color:#0b0b14">${esc(p.name)}${p.id===P.me?" (te)":""}</span>`).join("");
+  $("pLobbyList").innerHTML=st.players.map(p=>`<span style="background:${p.c};color:#0b0b14"><img src="${krillOf(p.c,p.skin)}" alt="" style="width:34px;image-rendering:pixelated">${esc(p.name)}${p.id===P.me?" (te)":""}${p.skin?` · ${esc(SKINS[p.skin].n)}`:""}</span>`).join("");
   const isHost=P.mode==="host";
   $("pStart").classList.toggle("hide",!isHost);
   $("pRoundsWrap").classList.toggle("hide",!isHost);
@@ -1092,6 +1180,8 @@ function renderParty(){
   const st=P.st;if(!st)return;
   if(st.phase==="lobby"){renderLobby();partyView("pLobby");return}
   if(st.last&&st.last.seq!==P.seen){P.seen=st.last.seq;if(st.last.kind==="ok")fx(st.last.ti,`${st.last.name}: ${st.last.ans}`);else if(st.last.kind==="hurt"){SFX.no();banner("−1 ♥",`${st.last.name}: még ${st.last.lives} élet`+(st.last.keep?" · a kérdés marad!":""),"#ff5c8a",1400,false)}else{SFX.pop();banner("PUKK!",`${st.last.name} kiesett`,"#ff5c8a",1200,false);quake()}}
+  if(st.phase==="over"&&!P.gotSkin){P.gotSkin=true;applySkin();awardSkin()}
+  if(st.phase!=="over")P.gotSkin=false;
   if(st.phase==="over"){
     clearInterval(P.uiTimer);
     $("pWin").textContent=st.winner?`${st.winner} nyert!`:"Döntetlen!";
@@ -1101,7 +1191,7 @@ function renderParty(){
     partyView("pOver");return;
   }
   partyView("pPlay");
-  if(P.lastQ!==st.qi){const first=P.lastQ==null;P.lastQ=st.qi;if(!first&&st.round>1)setTimeout(()=>banner("Új kérdés!",`${st.round}. kérdés`,"#3ee6c4",1300,false),st.last&&st.last.kind!=="ok"?1300:900)}
+  if(P.lastQ!==st.qi){const first=P.lastQ==null;P.lastQ=st.qi;if(!first&&st.round>1)setTimeout(()=>{if(P.st&&P.st.phase==="play"&&P.st.qi===st.qi)banner("Új kérdés!",`${st.round}. kérdés`,"#3ee6c4",1300,false)},st.last&&st.last.kind!=="ok"?1300:900)}
   const li=Math.min(3,1+Math.floor(((st.round||1)-1)/5));
   $("pQ").textContent=`${st.round||1}. kérdés (${DN[li]}) – `+Q[st.qi].q;
   const meP=P.mode==="local"?st.players[st.turn]:st.players.find(p=>p.id===P.me);
@@ -1118,7 +1208,7 @@ function renderParty(){
     d.className="seat"+(i===st.turn?" cur":"")+(p.alive?"":" out");
     d.dataset.id=p.id;
     d.style.left=x+"%";d.style.top=y+"%";
-    d.innerHTML=`<div class="say ${y<50?"dn":"up"}"></div><div class="kw"><span class="ke"><img class="kr pix${Math.cos(a)>0.01?" flip":""}" alt="" src="${krillOf(p.c)}"></span></div><div class="nm"></div><div class="hp">${"♥".repeat(Math.max(0,p.alive?(p.lives??LIVES):0))}<i>${"♥".repeat(Math.max(0,LIVES-(p.alive?(p.lives??LIVES):0)))}</i></div><div class="sc">${fmt(p.score)} m</div>`;
+    d.innerHTML=`<div class="say ${y<50?"dn":"up"}"></div><div class="kw"><span class="ke"><img class="kr pix${Math.cos(a)>0.01?" flip":""}" alt="" src="${krillOf(p.c,p.skin)}"></span></div><div class="nm"></div><div class="hp">${"♥".repeat(Math.max(0,p.alive?(p.lives??LIVES):0))}<i>${"♥".repeat(Math.max(0,LIVES-(p.alive?(p.lives??LIVES):0)))}</i></div><div class="sc">${fmt(p.score)} m</div>`;
     d.querySelector(".nm").textContent=p.name+(p.id===P.me?" (te)":"");
     ring.appendChild(d);
   });
@@ -1203,7 +1293,7 @@ $("mQuick").addEventListener("click",()=>startSolo("quick"));
 $("mEndless").addEventListener("click",()=>startSolo("endless"));
 $("mParty").addEventListener("click",openParty);
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape")$("rules").classList.add("hide");
+  if(e.key==="Escape"){$("rules").classList.add("hide");$("skins").classList.add("hide");$("skinWin").classList.add("hide")}
   if(e.key==="Enter"&&S&&S.locked&&!$("solo").classList.contains("hide")&&$("sNext")&&document.activeElement!==$("sNext")){e.preventDefault();nextSolo()}
 });
 setSoundBtn();
