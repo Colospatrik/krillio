@@ -331,7 +331,7 @@ form input{flex:1 1 240px}
       </div>
     </div>
     <div class="msg" id="pMenuMsg"></div>
-    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24g – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
+    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24h – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
   </section>
 
   <section id="pLobby" class="hide" style="text-align:center">
@@ -445,23 +445,23 @@ form input{flex:1 1 240px}
 </div>
 <div id="fx" aria-hidden="true"></div>
 
-<script src="kerdesek1.js?v=2026-12-24g"></script>
-<script src="kerdesek2.js?v=2026-12-24g"></script>
-<script src="kerdesek3.js?v=2026-12-24g"></script>
-<script src="kerdesek4.js?v=2026-12-24g"></script>
-<script src="kerdesek5.js?v=2026-12-24g"></script>
-<script src="kerdesek6.js?v=2026-12-24g"></script>
-<script src="kerdesek7.js?v=2026-12-24g"></script>
-<script src="kerdesek8.js?v=2026-12-24g"></script>
-<script src="kerdesek9.js?v=2026-12-24g"></script>
-<script src="kerdesek10.js?v=2026-12-24g"></script>
-<script src="kerdesek11.js?v=2026-12-24g"></script>
-<script src="kerdesek12.js?v=2026-12-24g"></script>
-<script src="kerdesek13.js?v=2026-12-24g"></script>
-<script src="kerdesek14.js?v=2026-12-24g"></script>
-<script src="kerdesek15.js?v=2026-12-24g"></script>
-<script src="kerdesek16.js?v=2026-12-24g"></script>
-<script src="kerdesek17.js?v=2026-12-24g"></script>
+<script src="kerdesek1.js?v=2026-12-24h"></script>
+<script src="kerdesek2.js?v=2026-12-24h"></script>
+<script src="kerdesek3.js?v=2026-12-24h"></script>
+<script src="kerdesek4.js?v=2026-12-24h"></script>
+<script src="kerdesek5.js?v=2026-12-24h"></script>
+<script src="kerdesek6.js?v=2026-12-24h"></script>
+<script src="kerdesek7.js?v=2026-12-24h"></script>
+<script src="kerdesek8.js?v=2026-12-24h"></script>
+<script src="kerdesek9.js?v=2026-12-24h"></script>
+<script src="kerdesek10.js?v=2026-12-24h"></script>
+<script src="kerdesek11.js?v=2026-12-24h"></script>
+<script src="kerdesek12.js?v=2026-12-24h"></script>
+<script src="kerdesek13.js?v=2026-12-24h"></script>
+<script src="kerdesek14.js?v=2026-12-24h"></script>
+<script src="kerdesek15.js?v=2026-12-24h"></script>
+<script src="kerdesek16.js?v=2026-12-24h"></script>
+<script src="kerdesek17.js?v=2026-12-24h"></script>
 <script>
 {
 // ===== Beállítás =====
@@ -700,6 +700,7 @@ const AI={
       const r=await fetch(API()+"/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q.q,answer,examples}),signal:ctl.signal});
       const j=await r.json();
       if(j&&!j.error&&typeof j.valid==="boolean"){const ks=Object.keys(cache);if(ks.length>400)delete cache[ks[0]];cache[key]=j;LS.set("krillio:ai2",cache);return j}
+      if(j&&j.error==="quota")return {error:"Nincs a listán. (Az AI mára elhasználta az ingyenes keretét, holnap újra ellenőriz.)"};
       return {error:(j&&j.error)||"Az AI most nem válaszolt."};
     }catch(e){return {error:"Nem sikerült elérni az AI-t."}}
     finally{clearTimeout(to)}
@@ -914,7 +915,7 @@ async function openLb(tab){
 $("lbTabs").addEventListener("click",e=>{const t=e.target.closest("button[data-t]");if(t)openLb(t.dataset.t)});
 
 // ===== Többjátékos =====
-const TURN=30000,MAXP=10,VER="2026-12-24g";
+const TURN=30000,MAXP=10,VER="2026-12-24h";
 const PCOL=["#ff5c8a","#ffd23f","#3ee6c4","#9b7bff","#ff9a3c","#7fd1ff","#b6f36a","#ff8fd8","#f6f1dc","#5cff9d"];
 const P={mode:null,peer:null,conns:new Map(),conn:null,me:null,st:null,timer:null,seen:0,local:[],typ:null,look:0,lastTurn:null};
 const partyView=v=>["pMenu","pLobby","pPlay","pOver"].forEach(s=>$(s).classList.toggle("hide",s!==v));

@@ -6,7 +6,8 @@
 // Beállítás: lásd UTMUTATO.md. Kell egy KRILLIO nevű KV-tár és egy AI nevű Workers AI-kötés.
 // (Opcionális: GROQ_API_KEY titok – ha megvan, a Groq webes keresést futtató modelljét használja előbb.)
 
-const MODELS = ["groq/compound", "groq/compound-mini", "openai/gpt-oss-120b"]; // Groq, ha van kulcs
+// Groq, ha van kulcs – modellenként külön napi keret, ezért sorban próbálja
+const MODELS = ["groq/compound", "openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b", "groq/compound-mini"];
 const CF_MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fast"]; // Cloudflare Workers AI
 const CACHE_DAYS = 120;
 const PER_MINUTE = 12; // AI-ellenőrzés / perc / IP (visszaélés ellen)
@@ -99,7 +100,7 @@ Csak egyetlen JSON-objektumot adj vissza, mást semmit:
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + env.GROQ_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ model, temperature: 0, max_tokens: 400, messages: [{ role: "system", content: system }, { role: "user", content: user }] })
+      body: JSON.stringify(Object.assign({ model, temperature: 0, max_tokens: 700, messages: [{ role: "system", content: system }, { role: "user", content: user }] }, model.startsWith("openai/") ? { reasoning_effort: "low" } : {}))
     });
     if (!r.ok) { lastErr = model + ": " + r.status; continue; }
     const j = await r.json();
@@ -126,13 +127,17 @@ Csak egyetlen JSON-objektumot adj vissza, mást semmit:
           if (out && typeof out.valid === "boolean") break;
           out = null;
           errs.push(model.split("/").pop() + (json ? "/json" : "") + ": " + String(JSON.stringify(r)).slice(0, 60));
-        } catch (e) { errs.push(model.split("/").pop() + (json ? "/json" : "") + ": " + String(e && e.message || e).slice(0, 60)); }
+        } catch (e) {
+          const m = String(e && e.message || e);
+          if (/4006|daily free allocation/i.test(m)) { errs.push("quota"); break; }
+          errs.push(model.split("/").pop() + (json ? "/json" : "") + ": " + m.slice(0, 60));
+        }
       }
-      if (out) break;
+      if (out || errs.includes("quota")) break;
     }
-    if (!out) lastErr = errs.join(" | ");
+    if (!out) lastErr = errs.includes("quota") && errs.every(e => e === "quota") ? "quota" : errs.join(" | ");
   }
-  if (!out) return { error: "Az AI most nem érhető el. (" + lastErr + ")" };
+  if (!out) return lastErr === "quota" || /429/.test(lastErr) ? { error: "quota" } : { error: "Az AI most nem érhető el. (" + lastErr + ")" };
 
   const bad = /túl általános|nem helyes|nem fogadható|nem tartozik|nem konkrét|kitalált|értelmetlen|nem egyértelmű|nem kék|nem illik|trágár, de|sértő, de|durva, de/i.test(String(out.reason || ""));
   const conf = out.confidence == null ? 100 : Number(out.confidence);
