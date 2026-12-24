@@ -4,5 +4,5 @@
   "compatibility_date": "2025-11-01",
   "kv_namespaces": [{ "binding": "KRILLIO" }],
   "ai": { "binding": "AI" },
-  "vars": { "ALLOWED_ORIGINS": "https://colospatrik.github.io" }
+  "vars": { "ALLOWED_ORIGINS": "https://colospatrik.github.io,https://krillio.pages.dev" }
 }
