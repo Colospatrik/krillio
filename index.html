@@ -260,7 +260,34 @@ form input{flex:1 1 240px}
 .say.think{color:#5a5a6e}
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;text-align:center}
 .center img{width:58%;transition:transform .25s steps(3)}
-.center b{display:block;font-size:30px}
+.ptimer{position:absolute;right:0;top:0;z-index:5;background:#0b0f1c;border:4px solid #000;box-shadow:4px 4px 0 #000;padding:4px 12px;text-align:center;line-height:1}
+.ptimer b{display:block;font-size:40px}
+.ptimer small{font-size:13px;color:var(--mute)}
+.ptimer.low b{color:#ff5c8a}
+.emolayer{position:absolute;inset:0;pointer-events:none;z-index:6}
+.emof{position:absolute;transform:translate(-50%,-100%);font-size:34px;animation:emofly 1.8s ease-out forwards}
+@keyframes emofly{0%{opacity:0;transform:translate(-50%,-60%) scale(.5)}15%{opacity:1;transform:translate(-50%,-110%) scale(1.2)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
+.seat .kw{animation:swim 2.4s steps(4) infinite}
+@keyframes swim{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.ke{display:block}
+.ke.e-laugh{animation:e-laugh .25s steps(2) 6}
+.ke.e-angry{animation:e-shake .12s steps(2) 10;filter:sepia(1) saturate(6) hue-rotate(-40deg)}
+.ke.e-scared{animation:e-tremble .08s steps(2) 18}
+.ke.e-sad{animation:e-sad 1.6s steps(4) forwards}
+.ke.e-party{animation:e-jump .4s steps(3) 4}
+.ke.e-fire{animation:e-spin .6s steps(8) 2}
+.ke.e-think{animation:e-tilt 1.6s steps(4) forwards}
+.ke.e-love{animation:e-pulse .4s steps(2) 4}
+@keyframes e-laugh{50%{transform:translateY(-6px) rotate(-6deg)}}
+@keyframes e-shake{0%{transform:translateX(-5px)}100%{transform:translateX(5px)}}
+@keyframes e-tremble{0%{transform:translate(-2px,1px)}100%{transform:translate(2px,-1px)}}
+@keyframes e-sad{100%{transform:translateY(8px) rotate(10deg)}}
+@keyframes e-jump{50%{transform:translateY(-22px)}}
+@keyframes e-spin{100%{transform:rotate(360deg)}}
+@keyframes e-tilt{100%{transform:rotate(-14deg)}}
+@keyframes e-pulse{50%{transform:scale(1.25)}}
+.emos{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.emos button{font-size:24px;min-height:44px;padding:0 10px;line-height:1}
 .pstat{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px}
 .pstat span{border:3px solid #000;box-shadow:3px 3px 0 #000;padding:3px 10px;font-size:17px;background:#0b0f1c}
 .pstat .lv{color:#0b0b14}
@@ -277,7 +304,7 @@ form input{flex:1 1 240px}
 <main id="party" class="hide">
   <section id="pMenu">
     <h2>Többjátékos kör</h2>
-    <p class="mute" style="max-width:60ch">Mindenki ugyanarra a kérdésre válaszol, sorban körbe. Egy válasz csak egyszer hangozhat el. Egy kérdés addig megy, amíg valaki el nem veszít egy szívet, vagy le nem megy a beállított számú kör (1, 2, 3, vagy véletlenszerűen 1–3). Mindenkinek 3 élete van: akinek a rendelkezésre álló idő alatt (az elején 12 másodperc, ami a nehezedéssel együtt nő) nincs új jó válasza (vagy feladja), az veszít egy szívet, és aki mindet elveszíti, kiesik. Az utolsó játékos nyer.</p>
+    <p class="mute" style="max-width:60ch">Mindenki ugyanarra a kérdésre válaszol, sorban körbe. Egy válasz csak egyszer hangozhat el. Egy kérdés addig megy, amíg valaki el nem veszít egy szívet, vagy le nem megy a beállított számú kör (1, 2, 3, vagy véletlenszerűen 1–3). Ha valaki elbukik, 50-50, hogy a kérdés marad-e; ha senki sem tudja, új kérdés jön. Mindenkinek 3 élete van: akinek a rendelkezésre álló idő alatt (az elején 12 másodperc, ami a nehezedéssel együtt nő) nincs új jó válasza (vagy feladja), az veszít egy szívet, és aki mindet elveszíti, kiesik. Az utolsó játékos nyer.</p>
     <div class="pgrid">
       <div class="pcard px">
         <h3>Szoba nyitása</h3>
@@ -303,7 +330,7 @@ form input{flex:1 1 240px}
       </div>
     </div>
     <div class="msg" id="pMenuMsg"></div>
-    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24d – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
+    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24f – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
   </section>
 
   <section id="pLobby" class="hide" style="text-align:center">
@@ -320,7 +347,9 @@ form input{flex:1 1 240px}
     <div class="pstat" id="pStat"></div>
     <div class="pq" id="pQ"></div>
     <div class="ring" id="pRing">
-      <div class="center"><img class="puff pix" id="pPuff" alt=""><b id="pT">30</b></div>
+      <div class="center"><img class="puff pix" id="pPuff" alt=""></div>
+      <div class="ptimer"><b id="pT">30</b><small>mp</small></div>
+      <div class="emolayer" id="pEmoL"></div>
     </div>
     <div class="turn" id="pTurn"></div>
     <form id="pForm" autocomplete="off">
@@ -328,6 +357,9 @@ form input{flex:1 1 240px}
       <button class="teal" type="submit">Beküld</button>
       <button type="button" id="pGive">Feladom</button>
     </form>
+    <div class="emos" id="pEmos">
+      <button type="button" data-e="laugh" title="Nevetés">😂</button><button type="button" data-e="angry" title="Idegesség">😡</button><button type="button" data-e="scared" title="Ijedtség">😱</button><button type="button" data-e="sad" title="Szomorúság">😢</button><button type="button" data-e="think" title="Gondolkodás">🤔</button><button type="button" data-e="party" title="Ünneplés">🥳</button><button type="button" data-e="fire" title="Tűz">🔥</button><button type="button" data-e="love" title="Szív">😍</button>
+    </div>
     <div class="msg" id="pMsg" style="text-align:center"></div>
     <div class="used" id="pUsed"></div>
   </section>
@@ -385,23 +417,23 @@ form input{flex:1 1 240px}
 </div>
 <div id="fx" aria-hidden="true"></div>
 
-<script src="kerdesek1.js?v=2026-12-24d"></script>
-<script src="kerdesek2.js?v=2026-12-24d"></script>
-<script src="kerdesek3.js?v=2026-12-24d"></script>
-<script src="kerdesek4.js?v=2026-12-24d"></script>
-<script src="kerdesek5.js?v=2026-12-24d"></script>
-<script src="kerdesek6.js?v=2026-12-24d"></script>
-<script src="kerdesek7.js?v=2026-12-24d"></script>
-<script src="kerdesek8.js?v=2026-12-24d"></script>
-<script src="kerdesek9.js?v=2026-12-24d"></script>
-<script src="kerdesek10.js?v=2026-12-24d"></script>
-<script src="kerdesek11.js?v=2026-12-24d"></script>
-<script src="kerdesek12.js?v=2026-12-24d"></script>
-<script src="kerdesek13.js?v=2026-12-24d"></script>
-<script src="kerdesek14.js?v=2026-12-24d"></script>
-<script src="kerdesek15.js?v=2026-12-24d"></script>
-<script src="kerdesek16.js?v=2026-12-24d"></script>
-<script src="kerdesek17.js?v=2026-12-24d"></script>
+<script src="kerdesek1.js?v=2026-12-24f"></script>
+<script src="kerdesek2.js?v=2026-12-24f"></script>
+<script src="kerdesek3.js?v=2026-12-24f"></script>
+<script src="kerdesek4.js?v=2026-12-24f"></script>
+<script src="kerdesek5.js?v=2026-12-24f"></script>
+<script src="kerdesek6.js?v=2026-12-24f"></script>
+<script src="kerdesek7.js?v=2026-12-24f"></script>
+<script src="kerdesek8.js?v=2026-12-24f"></script>
+<script src="kerdesek9.js?v=2026-12-24f"></script>
+<script src="kerdesek10.js?v=2026-12-24f"></script>
+<script src="kerdesek11.js?v=2026-12-24f"></script>
+<script src="kerdesek12.js?v=2026-12-24f"></script>
+<script src="kerdesek13.js?v=2026-12-24f"></script>
+<script src="kerdesek14.js?v=2026-12-24f"></script>
+<script src="kerdesek15.js?v=2026-12-24f"></script>
+<script src="kerdesek16.js?v=2026-12-24f"></script>
+<script src="kerdesek17.js?v=2026-12-24f"></script>
 <script>
 {
 // ===== Beállítás =====
@@ -418,6 +450,25 @@ const DN=["","Könnyű","Közepes","Nehéz"],DC=["","#3ee6c4","#ffd23f","#ff5c8a
 
 // ===== Kérdések =====  d: nehézség (1–3), t: [gyakori, raj, ritka, mélyvízi, krillió]
 const Q=window.KQ||[];
+// Betűs változatok: minden nagy listás kérdésből "… – B betűvel!" kérdések (ha legalább 3 ismert válasz van rá)
+const HUL=s=>{s=String(s).trim().toLowerCase().replace(/^(az?|egy)\s+/,"");
+  const d=["dzs","cs","dz","gy","ly","ny","sz","ty","zs"].find(x=>s.startsWith(x));if(d)return d.toUpperCase();
+  const c=s.charAt(0);const m={"á":"a","é":"e","í":"i","ó":"o","ő":"ö","ú":"u","ű":"ü"};const r=m[c]||c;
+  return /[a-zöü]/.test(r)?r.toUpperCase():""};
+{
+  const base=Q.length;
+  for(let i=0;i<base;i++){
+    const q=Q[i];if(q.np||/betű/.test(q.q))continue;
+    const by={};
+    q.t.forEach((tier,ti)=>tier.split("|").forEach(item=>{if(!item||item.includes("?"))return;const L=HUL(item.split("/")[0]);if(!L)return;(by[L]=by[L]||[[],[],[],[],[]])[ti].push(item)}));
+    for(const L of Object.keys(by).sort()){
+      const n=by[L].reduce((a,x)=>a+x.length,0);if(n<3||(/[QWXY]/.test(L)&&n<5))continue;
+      Q.push({d:Math.min(3,q.d+1),q:q.q.replace(/!\s*$/,"")+` – ${L} betűvel!`,t:by[L].map(x=>x.join("|")),gen:1,L,base:i});
+    }
+  }
+}
+const QBASE=Q.map((q,i)=>i).filter(i=>!Q[i].gen),QGEN=Q.map((q,i)=>i).filter(i=>Q[i].gen);
+const GENP=0.3; // ennyi eséllyel jön betűs változat
 
 // ===== Normalizálás, egyezés =====
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[łŁ]/g,"l").trim().replace(/^(az?|egy)\s+/,"").replace(/[^a-z0-9#+&]/g,"");
@@ -568,13 +619,17 @@ const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h};
 const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function pickRun(r){
-  const by=d=>shuffle(Q.map((q,i)=>i).filter(i=>Q[i].d===d),r);
-  return [...by(1).slice(0,2),...by(2).slice(0,2),...by(3).slice(0,1)];
+  const B={},G={};[1,2,3].forEach(d=>{B[d]=shuffle(QBASE.filter(i=>Q[i].d===d),r);G[d]=shuffle(QGEN.filter(i=>Q[i].d===d),r)});
+  const out=[];
+  for(const d of [1,1,2,2,3]){const g=G[d].length&&r()<GENP;let i=(g?G[d]:B[d]).shift();if(i==null)i=(g?B[d]:G[d]).shift();out.push(i)}
+  return out;
 }
+function mixedOrder(){const b=shuffle(QBASE),g=shuffle(QGEN),o=[];while(b.length||g.length){o.push(((Math.random()<GENP&&g.length)||!b.length)?g.shift():b.shift())}return o}
 const AI={
   on:()=>!!CFG.API_URL,
   async check(qi,answer){
     const q=Q[qi],key=norm(q.q)+"|"+norm(answer);
+    if(q.L&&HUL(answer)!==q.L)return {valid:false,name:answer,tier:0,reason:`nem ${q.L} betűvel kezdődik`};
     const cache=LS.get("krillio:ai2",{});
     if(cache[key])return cache[key];
     const examples=q.t.map(s=>s.split("|").filter(x=>x&&!x.includes("?")).slice(0,6).map(x=>x.split("/")[0]));
@@ -616,7 +671,7 @@ function startSolo(mode){
   }else if(mode==="quick"){
     S={mode,qs:pickRun(Math.random),idx:0,res:[]};
   }else{
-    S={mode,qs:shuffle(Q.map((_,i)=>i)),idx:0,res:[],lives:LIVES};
+    S={mode,qs:mixedOrder(),idx:0,res:[],lives:LIVES};
   }
   show("solo");askSolo();
 }
@@ -797,7 +852,7 @@ async function openLb(tab){
 $("lbTabs").addEventListener("click",e=>{const t=e.target.closest("button[data-t]");if(t)openLb(t.dataset.t)});
 
 // ===== Többjátékos =====
-const TURN=30000,MAXP=10,VER="2026-12-24d";
+const TURN=30000,MAXP=10,VER="2026-12-24f";
 const PCOL=["#ff5c8a","#ffd23f","#3ee6c4","#9b7bff","#ff9a3c","#7fd1ff","#b6f36a","#ff8fd8","#f6f1dc","#5cff9d"];
 const P={mode:null,peer:null,conns:new Map(),conn:null,me:null,st:null,timer:null,seen:0,local:[],typ:null,look:0,lastTurn:null};
 const partyView=v=>["pMenu","pLobby","pPlay","pOver"].forEach(s=>$(s).classList.toggle("hide",s!==v));
@@ -866,8 +921,33 @@ function hostMsg(conn,d){
     broadcast();
   }else if(d.t==="ans"){hostAnswer(conn.peer,String(d.text||"").slice(0,60))}
   else if(d.t==="give"){hostGive(conn.peer)}
+  else if(d.t==="emo"){relayEmo(conn.peer,String(d.e||""))}
   else if(d.t==="typ"){const cur=st.players[st.turn];if(st.phase==="play"&&cur&&cur.id===conn.peer)relayTyp({id:conn.peer,text:String(d.text||"").slice(0,60)})}
 }
+const EMO={laugh:"😂",angry:"😡",scared:"😱",sad:"😢",think:"🤔",party:"🥳",fire:"🔥",love:"😍"};
+const emoLast={};
+function relayEmo(id,e){
+  if(!EMO[e]||!P.st)return;
+  const now=Date.now();if(emoLast[id]&&now-emoLast[id]<700)return;emoLast[id]=now;
+  showEmo(id,e);
+  if(P.mode==="host")for(const c of P.conns.values()){try{c.send({t:"emo",id,e})}catch(x){}}
+}
+function showEmo(id,e){
+  if(!EMO[e])return;
+  P.emo=P.emo||{};P.emo[id]={e,until:Date.now()+1600};
+  const seat=document.querySelector(`#pRing .seat[data-id="${CSS.escape(id)}"]`);if(!seat)return;
+  const k=seat.querySelector(".ke");if(k){k.className="ke";void k.offsetWidth;k.classList.add("e-"+e)}
+  const f=document.createElement("div");f.className="emof";f.textContent=EMO[e];
+  f.style.left=seat.style.left;f.style.top=seat.style.top;
+  $("pEmoL").appendChild(f);setTimeout(()=>f.remove(),1900);
+  setTimeout(()=>{const kk=document.querySelector(`#pRing .seat[data-id="${CSS.escape(id)}"] .ke`);if(kk)kk.classList.remove("e-"+e)},1700);
+}
+$("pEmos").addEventListener("click",ev=>{
+  const b=ev.target.closest("button[data-e]");if(!b||!P.st)return;
+  const e=b.dataset.e;
+  if(P.mode==="client"){try{P.conn.send({t:"emo",e})}catch(x){}}
+  else{const id=P.mode==="local"?P.st.players[P.st.turn]?.id:P.me;if(id)relayEmo(id,e)}
+});
 function relayTyp(t){
   P.typ=t;setBub();
   if(P.mode==="host")for(const c of P.conns.values()){try{c.send({t:"typ",...t})}catch(e){}}
@@ -906,6 +986,7 @@ function clientMsg(d){
   if(!d||typeof d!=="object")return;
   if(d.t==="state"){P.st=d.s;P.st.dl=Date.now()+d.s.left;P.verBad=d.s.ver!==VER;renderParty()}
   else if(d.t==="nope"){partyNope(String(d.msg||""))}
+  else if(d.t==="emo"){showEmo(d.id,d.e)}
   else if(d.t==="typ"){P.typ={id:d.id,text:String(d.text||"").slice(0,60),kind:d.kind,msg:d.msg};setBub()}
   else if(d.t==="full"){menuMsg("A szoba megtelt.")}
 }
@@ -940,7 +1021,7 @@ async function hostAnswer(pid,text){
     m={e:{name:res.name,ti:res.tier}};
   }
   if(st.used.includes(m.e.name))return sendNope(pid,`${m.e.name} már elhangzott!`);
-  st.used.push(m.e.name);cur.score+=PTS[m.e.ti]*10;
+  st.used.push(m.e.name);cur.score+=PTS[m.e.ti]*10;st.fails=0;
   st.last={kind:"ok",name:cur.name,ans:m.e.name,ti:m.e.ti,seq:++st.seq};
   nextTurn();
 }
@@ -948,10 +1029,14 @@ function hostGive(pid){const st=P.st;if(st.phase==="play"&&!st.checking&&st.play
 function eliminate(){
   const st=P.st,cur=st.players[st.turn];if(!cur)return;
   cur.lives=(cur.lives??LIVES)-1;
-  if(cur.lives>0){st.last={kind:"hurt",name:cur.name,lives:cur.lives,seq:++st.seq};nextTurn(true);return}
-  cur.alive=false;st.last={kind:"out",name:cur.name,seq:++st.seq};
-  if(checkWin())return;
-  nextTurn(true);
+  if(cur.lives<=0)cur.alive=false;
+  if(!cur.alive&&checkWin()){st.last={kind:"out",name:cur.name,seq:++st.seq};broadcast();return}
+  // ha senki sem tudta (mindenki elbukta sorban) → új kérdés; különben 50-50, hogy marad-e
+  st.fails=(st.fails||0)+1;
+  const alive=st.players.filter(p=>p.alive).length;
+  const sw=st.fails>=Math.max(1,alive)||Math.random()<0.5;
+  st.last=cur.alive?{kind:"hurt",name:cur.name,lives:cur.lives,keep:!sw,seq:++st.seq}:{kind:"out",name:cur.name,keep:!sw,seq:++st.seq};
+  nextTurn(sw);
 }
 function checkWin(){
   const st=P.st,alive=st.players.filter(p=>p.alive);
@@ -961,12 +1046,14 @@ function checkWin(){
 function pickPartyQ(){
   const st=P.st;
   const lvl=Math.min(3,1+Math.floor((st.round||0)/5)); // 5 kérdésenként nehezebb
-  const ok=i=>!Q[i].np&&IDX[i].list.length>=30&&!st.asked.includes(i);
-  let pool=Q.map((_,i)=>i).filter(i=>ok(i)&&Q[i].d===lvl);
-  if(!pool.length)pool=Q.map((_,i)=>i).filter(i=>ok(i)&&Q[i].d<=lvl);
-  if(!pool.length){st.asked=[];pool=Q.map((_,i)=>i).filter(i=>!Q[i].np&&IDX[i].list.length>=30)}
+  const okB=i=>!Q[i].gen&&!Q[i].np&&!st.asked.includes(i)&&IDX[i].list.length>=30;
+  const okG=i=>Q[i].gen&&!st.asked.includes(i)&&IDX[i].list.length>=4;
+  const pk=ok=>{let p=Q.map((_,i)=>i).filter(i=>ok(i)&&Q[i].d===lvl);if(!p.length)p=Q.map((_,i)=>i).filter(i=>ok(i)&&Q[i].d<=lvl);return p};
+  let pool=Math.random()<GENP?pk(okG):[];
+  if(!pool.length)pool=pk(okB);
+  if(!pool.length){st.asked=[];pool=pk(okB)}
   st.qi=pool[Math.floor(Math.random()*pool.length)];
-  st.asked.push(st.qi);st.used=[];st.round=(st.round||0)+1;
+  st.asked.push(st.qi);st.used=[];st.round=(st.round||0)+1;st.fails=0;
   // idő: könnyű 12 mp, közepes 17, nehéz 22 – és szinten belül kérdésenként +1 mp (max. 30)
   st.tl=1000*Math.min(30,[0,12,17,22][lvl]+Math.min(4,(st.round-1)%5));
   st.qr=st.rset>0?st.rset:1+Math.floor(Math.random()*3); // ennyi körig tart a kérdés
@@ -1004,7 +1091,7 @@ function renderLobby(){
 function renderParty(){
   const st=P.st;if(!st)return;
   if(st.phase==="lobby"){renderLobby();partyView("pLobby");return}
-  if(st.last&&st.last.seq!==P.seen){P.seen=st.last.seq;if(st.last.kind==="ok")fx(st.last.ti,`${st.last.name}: ${st.last.ans}`);else if(st.last.kind==="hurt"){SFX.no();banner("−1 ♥",`${st.last.name}: még ${st.last.lives} élet`,"#ff5c8a",1200,false)}else{SFX.pop();banner("PUKK!",`${st.last.name} kiesett`,"#ff5c8a",1200,false);quake()}}
+  if(st.last&&st.last.seq!==P.seen){P.seen=st.last.seq;if(st.last.kind==="ok")fx(st.last.ti,`${st.last.name}: ${st.last.ans}`);else if(st.last.kind==="hurt"){SFX.no();banner("−1 ♥",`${st.last.name}: még ${st.last.lives} élet`+(st.last.keep?" · a kérdés marad!":""),"#ff5c8a",1400,false)}else{SFX.pop();banner("PUKK!",`${st.last.name} kiesett`,"#ff5c8a",1200,false);quake()}}
   if(st.phase==="over"){
     clearInterval(P.uiTimer);
     $("pWin").textContent=st.winner?`${st.winner} nyert!`:"Döntetlen!";
@@ -1031,11 +1118,12 @@ function renderParty(){
     d.className="seat"+(i===st.turn?" cur":"")+(p.alive?"":" out");
     d.dataset.id=p.id;
     d.style.left=x+"%";d.style.top=y+"%";
-    d.innerHTML=`<div class="say ${y<50?"dn":"up"}"></div><div class="kw"><img class="kr pix${Math.cos(a)>0.01?" flip":""}" alt="" src="${krillOf(p.c)}"></div><div class="nm"></div><div class="hp">${"♥".repeat(Math.max(0,p.alive?(p.lives??LIVES):0))}<i>${"♥".repeat(Math.max(0,LIVES-(p.alive?(p.lives??LIVES):0)))}</i></div><div class="sc">${fmt(p.score)} m</div>`;
+    d.innerHTML=`<div class="say ${y<50?"dn":"up"}"></div><div class="kw"><span class="ke"><img class="kr pix${Math.cos(a)>0.01?" flip":""}" alt="" src="${krillOf(p.c)}"></span></div><div class="nm"></div><div class="hp">${"♥".repeat(Math.max(0,p.alive?(p.lives??LIVES):0))}<i>${"♥".repeat(Math.max(0,LIVES-(p.alive?(p.lives??LIVES):0)))}</i></div><div class="sc">${fmt(p.score)} m</div>`;
     d.querySelector(".nm").textContent=p.name+(p.id===P.me?" (te)":"");
     ring.appendChild(d);
   });
   setBub();
+  for(const [id,em] of Object.entries(P.emo||{}))if(em.until>Date.now()){const k=ring.querySelector(`.seat[data-id="${CSS.escape(id)}"] .ke`);if(k)k.classList.add("e-"+em.e)}
   const cur=st.players[st.turn];
   const mine=!st.checking&&(P.mode==="local"||(cur&&cur.id===P.me));
   $("pTurn").innerHTML=cur?(P.mode==="local"?`<b style="color:${cur.c}">${esc(cur.name)}</b> következik!`:mine?`<b style="color:var(--gold)">Te jössz!</b>`:`<b style="color:${cur.c}">${esc(cur.name)}</b> gondolkodik…`):"";
@@ -1049,7 +1137,7 @@ function tickParty(){
   const st=P.st;if(!st||st.phase!=="play")return;
   if(st.checking){$("pMsg").textContent=`„${st.checking}” – az AI utánanéz… (az óra áll)`;return}
   const left=Math.max(0,st.dl-Date.now()),s=Math.ceil(left/1000);
-  if($("pT").textContent!=String(s)){$("pT").textContent=s;if(s<=5&&s>0)SFX.tick()}
+  if($("pT").textContent!=String(s)){$("pT").textContent=s;$("pT").parentElement.classList.toggle("low",s<=5);if(s<=5&&s>0)SFX.tick()}
   puffLook(1+(1-left/(st.tl||TURN))*.9);
 }
 function puffLook(sc){
