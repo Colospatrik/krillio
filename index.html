@@ -332,7 +332,7 @@ form input{flex:1 1 240px}
       </div>
     </div>
     <div class="msg" id="pMenuMsg"></div>
-    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24m – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
+    <p class="mute" style="font-size:13px;margin-top:10px">Verzió: 2026-12-24n – ha valami nem úgy működik, ahogy kéne, frissítsd az oldalt (gépen Ctrl+F5).</p>
   </section>
 
   <section id="pLobby" class="hide" style="text-align:center">
@@ -446,27 +446,28 @@ form input{flex:1 1 240px}
 </div>
 <div id="fx" aria-hidden="true"></div>
 
-<script src="kerdesek1.js?v=2026-12-24m"></script>
-<script src="kerdesek2.js?v=2026-12-24m"></script>
-<script src="kerdesek3.js?v=2026-12-24m"></script>
-<script src="kerdesek4.js?v=2026-12-24m"></script>
-<script src="kerdesek5.js?v=2026-12-24m"></script>
-<script src="kerdesek6.js?v=2026-12-24m"></script>
-<script src="kerdesek7.js?v=2026-12-24m"></script>
-<script src="kerdesek8.js?v=2026-12-24m"></script>
-<script src="kerdesek9.js?v=2026-12-24m"></script>
-<script src="kerdesek10.js?v=2026-12-24m"></script>
-<script src="kerdesek11.js?v=2026-12-24m"></script>
-<script src="kerdesek12.js?v=2026-12-24m"></script>
-<script src="kerdesek13.js?v=2026-12-24m"></script>
-<script src="kerdesek14.js?v=2026-12-24m"></script>
-<script src="kerdesek15.js?v=2026-12-24m"></script>
-<script src="kerdesek16.js?v=2026-12-24m"></script>
-<script src="kerdesek17.js?v=2026-12-24m"></script>
-<script src="kerdesek18.js?v=2026-12-24m"></script>
-<script src="kerdesek19.js?v=2026-12-24m"></script>
-<script src="kerdesek20.js?v=2026-12-24m"></script>
-<script src="kerdesek21.js?v=2026-12-24m"></script>
+<script src="kerdesek1.js?v=2026-12-24n"></script>
+<script src="kerdesek2.js?v=2026-12-24n"></script>
+<script src="kerdesek3.js?v=2026-12-24n"></script>
+<script src="kerdesek4.js?v=2026-12-24n"></script>
+<script src="kerdesek5.js?v=2026-12-24n"></script>
+<script src="kerdesek6.js?v=2026-12-24n"></script>
+<script src="kerdesek7.js?v=2026-12-24n"></script>
+<script src="kerdesek8.js?v=2026-12-24n"></script>
+<script src="kerdesek9.js?v=2026-12-24n"></script>
+<script src="kerdesek10.js?v=2026-12-24n"></script>
+<script src="kerdesek11.js?v=2026-12-24n"></script>
+<script src="kerdesek12.js?v=2026-12-24n"></script>
+<script src="kerdesek13.js?v=2026-12-24n"></script>
+<script src="kerdesek14.js?v=2026-12-24n"></script>
+<script src="kerdesek15.js?v=2026-12-24n"></script>
+<script src="kerdesek16.js?v=2026-12-24n"></script>
+<script src="kerdesek17.js?v=2026-12-24n"></script>
+<script src="kerdesek18.js?v=2026-12-24n"></script>
+<script src="kerdesek19.js?v=2026-12-24n"></script>
+<script src="kerdesek20.js?v=2026-12-24n"></script>
+<script src="kerdesek21.js?v=2026-12-24n"></script>
+<script src="kerdesek22.js?v=2026-12-24n"></script>
 <script>
 {
 // ===== Beállítás =====
@@ -485,7 +486,7 @@ const DN=["","Könnyű","Közepes","Nehéz"],DC=["","#3ee6c4","#ffd23f","#ff5c8a
 const Q=window.KQ||[];
 // tematikus kérdések (játék, film, sorozat, zene, net): minden kb. 3. kérdés ilyen legyen
 const THP=0.35;
-Q.forEach(q=>{if(/videojáték|játékkonzol|Pokémon|anim|celeb|műsorvezető|YouTuber|Mario|Trónok|Forma|Brawl|GTA|Counter|League|telefonos játék|weboldal|YouTube|Minecraft|Roblox|film|sorozat|Marvel|Disney|Harry Potter|zenekar|előadó|rajzfilm|Star Wars|Gyűrűk|anime|szuperhős|programozási/i.test(q.q))q.th=1});
+Q.forEach(q=>{if(/videojáték|játékkonzol|Pokémon|anim|billentyű|periféri|operációs|informati|internetes|budapesti|Budapest|celeb|műsorvezető|YouTuber|Mario|Trónok|Forma|Brawl|GTA|Counter|League|telefonos játék|weboldal|YouTube|Minecraft|Roblox|film|sorozat|Marvel|Disney|Harry Potter|zenekar|előadó|rajzfilm|Star Wars|Gyűrűk|anime|szuperhős|programozási/i.test(q.q))q.th=1});
 // Betűs változatok: minden nagy listás kérdésből "… – B betűvel!" kérdések (ha legalább 3 ismert válasz van rá)
 const HUL=s=>{s=String(s).trim().toLowerCase().replace(/^(az?|egy)\s+/,"");
   const d=["dzs","cs","dz","gy","ly","ny","sz","ty","zs"].find(x=>s.startsWith(x));if(d)return d.toUpperCase();
@@ -935,7 +936,7 @@ async function openLb(tab){
 $("lbTabs").addEventListener("click",e=>{const t=e.target.closest("button[data-t]");if(t)openLb(t.dataset.t)});
 
 // ===== Többjátékos =====
-const TURN=30000,MAXP=10,VER="2026-12-24m";
+const TURN=30000,MAXP=10,VER="2026-12-24n";
 const PCOL=["#ff5c8a","#ffd23f","#3ee6c4","#9b7bff","#ff9a3c","#7fd1ff","#b6f36a","#ff8fd8","#f6f1dc","#5cff9d"];
 const P={mode:null,peer:null,conns:new Map(),conn:null,me:null,st:null,timer:null,seen:0,local:[],typ:null,look:0,lastTurn:null};
 const partyView=v=>["pMenu","pLobby","pPlay","pOver"].forEach(s=>$(s).classList.toggle("hide",s!==v));
